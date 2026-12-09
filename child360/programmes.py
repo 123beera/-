@@ -32,7 +32,7 @@ DATA = Path(__file__).parent / "data" / "sharjah_programmes.csv"
 
 MAX_PER_MONTH = 3
 NOW_DAYS = 60       # confirmed dates this close become a notification
-WATCH_DAYS = 180    # expected dates this close go on the watch list
+WATCH_DAYS = 365    # expected dates within a year go on the watch list
 THRESHOLD = 3.0     # a programme must score at least this to be suggested
 
 AREA_OF_RESIDENCY = {"sharjah_city": "sharjah_city", "khorfakkan": "east_coast",
@@ -71,6 +71,7 @@ class Programme:
     needs: tuple[str, ...]
     gifted_fit: bool
     family_wide: bool
+    official_url: str
     source_url: str
     checked_on: date
     note: str
@@ -100,7 +101,7 @@ def load_programmes(path: Path = DATA) -> list[Programme]:
             venue=r["venue_ar"], age_min_months=int(r["age_min_months"]), age_max_months=int(r["age_max_months"]),
             cost=r["cost"], strengths=_tags(r["strengths"]), needs=_tags(r["needs"]),
             gifted_fit=r["gifted_fit"] == "yes", family_wide=r["family_wide"] == "yes",
-            source_url=r["source_url"], checked_on=date.fromisoformat(r["checked_on"]), note=r["note_ar"],
+            official_url=r["official_url"], source_url=r["source_url"], checked_on=date.fromisoformat(r["checked_on"]), note=r["note_ar"],
         )
         unknown = (set(p.strengths) - set(STRENGTHS)) | (set(p.needs) - set(CONDITIONS))
         if unknown:
@@ -196,10 +197,16 @@ def suggest(child: ChildProfile, programmes: Iterable[Programme], on: date,
         picks[when].append({
             "id": p.id, "score": s, "programme": p.name, "organizer": p.organizer,
             "headline": _headline(p, name), "reasons": reasons, "when": _when(p),
-            "venue": p.venue, "cost": p.cost, "source": p.source_url, "service": p.is_service,
+            "venue": p.venue, "cost": p.cost, "source": p.source_url, "official": p.official_url,
+            "service": p.is_service, "status": p.dates_status, "organizer_id": p.organizer["en"],
+            "ages": (p.age_min_months, p.age_max_months), "note": p.note,
         })
     for key in picks:
         picks[key].sort(key=lambda x: (-x["score"], x["id"]))
+    # One place once: an upcoming season at a venue already suggested now is left out.
+    venues = {x["venue"] for x in picks["now"][:MAX_PER_MONTH]}
+    picks["watch"] = [x for x in picks["watch"] if x["venue"] not in venues]
+    for key in picks:
         picks[key] = picks[key][:MAX_PER_MONTH]
     return {"child_id": child.child_id, "age_months": months_old(child.dob, on), **picks}
 

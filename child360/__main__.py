@@ -1,4 +1,4 @@
-"""Command line: python -m child360 demo | serve | export | programmes"""
+"""Command line: python -m child360 demo | serve | export | programmes | pack"""
 
 from __future__ import annotations
 
@@ -85,6 +85,22 @@ def programmes(args) -> None:
         print(f"  - {rule[lang]}")
 
 
+def pack(args) -> None:
+    from datetime import date
+    from pathlib import Path
+
+    from .pack import render_pack
+    from .programmes import PILOT_NAMES, pilot_registry
+
+    on = date.fromisoformat(args.on) if args.on else date.today()
+    child = pilot_registry()[args.child]
+    name = args.name or PILOT_NAMES.get(args.child, {}).get("ar", "طفلكم")
+    out = Path(args.out or f"docs/pack_{args.child}_ar.html")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render_pack(child, on, name), encoding="utf-8")
+    print(f"Wrote {out}", file=sys.stderr)
+
+
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(prog="child360", description=__doc__)
     parser.add_argument("--llm", action="store_true",
@@ -99,12 +115,19 @@ def main(argv=None) -> None:
     p_prog = sub.add_parser("programmes", help="match real Sharjah programmes to the pilot children")
     p_prog.add_argument("--lang", choices=("en", "ar"), default="ar")
     p_prog.add_argument("--on", default=None, help="the day to plan for, YYYY-MM-DD (default: today)")
+    p_pack = sub.add_parser("pack", help="write one family's monthly letter of Sharjah programmes")
+    p_pack.add_argument("--child", default="CH001")
+    p_pack.add_argument("--name", default=None, help="the child's first name for the letter")
+    p_pack.add_argument("--on", default=None, help="YYYY-MM-DD (default: today)")
+    p_pack.add_argument("--out", default=None)
     args = parser.parse_args(argv)
 
     if args.command == "demo":
         demo(args)
     elif args.command == "programmes":
         programmes(args)
+    elif args.command == "pack":
+        pack(args)
     elif args.command == "serve":
         from .server import serve
 

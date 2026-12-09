@@ -69,3 +69,17 @@ def test_organisers_see_counts_with_small_groups_hidden(registry, programmes):
     assert rows and all(r["children"] is None or r["children"] >= 5 for r in rows)
     tiny = organiser_demand([registry[i] for i in PILOT_IDS], ON, programmes)
     assert all(r["children"] in (None, 0) for r in tiny)
+
+
+def test_the_family_letter_links_to_real_sources_and_invents_no_dates(registry, programmes):
+    import re
+
+    from child360.pack import render_pack
+
+    html = render_pack(registry["CH001"], ON, "محمد", programmes)
+    d = suggest(registry["CH001"], programmes, ON)
+    for x in d["now"] + d["watch"]:
+        assert (x["official"] or x["source"]) in html
+    assert "الموعد الرسمي لم يُعلن بعد" in html
+    # Only months appear, never a specific day the organiser has not announced.
+    assert not re.search(r"\b\d{1,2} (يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر)\b", html)
