@@ -43,8 +43,8 @@ RULES = [
       "The family opts in and can stop at any time."),
     T("ثلاثة اقتراحات في الشهر بحد أقصى، الأنسب أولاً.",
       "At most three suggestions a month, best first."),
-    T("نص الإشعار لا يذكر أي تشخيص؛ سبب الاقتراح يظهر داخل التطبيق فقط.",
-      "The notification never names a diagnosis; the reason shows only inside the app."),
+    T("نص الإشعار لا يذكر أي تشخيص؛ سبب الاقتراح يظهر داخل إشراقة فقط.",
+      "The notification never names a diagnosis; the reason shows only inside Ishraqa."),
     T("لا نخترع مواعيد: الفعالية المتوقعة تبقى في قائمة المتابعة حتى تعلن الجهة موعدها.",
       "No invented dates: an expected programme stays on the watch list until its organiser announces it."),
     T("الجهات المنظمة ترى أعداداً مجمّعة فقط، وتُحجب المجموعات الصغيرة.",
@@ -174,8 +174,8 @@ def _headline(p: Programme, name: dict) -> dict:
     """The lock-screen line: never a diagnosis."""
     if p.is_service:
         # A service's own name can reveal a condition, so the line names neither.
-        return T("اقتراح جديد من إشراقة: خدمة حكومية في الشارقة قد تفيد أسرتكم. التفاصيل داخل التطبيق.",
-                 "New from Ishraqa: a Sharjah government service that may help your family. Details in the app.")
+        return T("اقتراح جديد من إشراقة: خدمة حكومية في الشارقة قد تفيد أسرتكم. التفاصيل في إشراقة.",
+                 "New from Ishraqa: a Sharjah government service that may help your family. Details in Ishraqa.")
     return fmt(T("فعالية في الشارقة تناسب {n}: {p}", "A Sharjah programme for {n}: {p}"), n=name, p=p.name)
 
 
