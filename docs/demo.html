@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إشراقة · طفل الشارقة 360</title>
+<meta name="claude:search" content="Interactive demo of Ishraqa (Sharjah Child 360), a proposed proactive child-care system for Sharjah run by five cooperating agents. Step through one child's journey from birth registration to diagnosis, nursery transition and the annual service-demand forecast, and see what each agent did, what was shared and what was withheld. Arabic-first dashboard with an English toggle, in garnet and saffron on warm paper with a sunrise mark. All data is synthetic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Reem+Kufi:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Ishraqa identity: dawn over Sharjah. Warm paper, garnet for structure, one saffron sun.
+     The mark (a dot held in an arc, five rays above it) is the only decoration on the page. */
+  --garnet: #9C2542;        /* display headings, chart series 1, the arc of the mark */
+  --garnet-deep: #7A1A33;   /* the same garnet taken darker for small text and buttons */
+  --saffron: #E0A040;       /* the sun: chart series 2, the current-step marker */
+  --saffron-soft: #F6DFB4;
+  --dawn: #FCEFD6;          /* saffron tint for shared data and consent */
+  --ink: #2B1B24;           /* body text */
+  --ink-soft: #6A5560;      /* secondary text */
+  --line: #E6D9C8;          /* hairlines */
+  --wash: #F6EEE2;          /* sand tint for panels */
+  --paper: #FDFAF5;
+  --card: #FFFFFF;
+  --mk-sun: var(--saffron); --mk-ray: var(--saffron); --mk-arc: var(--garnet);
+  --font: "IBM Plex Sans", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.7; }
+.wrap { max-width: 1120px; margin-inline: auto; padding-inline: 24px; }
+h1, h2, h3, h4, p { margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--garnet-deep); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+svg.mk { display: block; flex: none; }
+
+/* Top bar */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; padding-block: 16px 12px; border-bottom: 1px solid var(--garnet); }
+.brand { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; }
+.brand .wordmark { font-family: "Reem Kufi", var(--font); font-weight: 600; font-size: 26px; line-height: 1.2; color: var(--garnet-deep); }
+.brand .latin { font-weight: 600; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--garnet); }
+.brand .tag { color: var(--ink-soft); font-size: 14px; border-inline-start: 1px solid var(--line); padding-inline-start: 12px; }
+.tools { display: flex; align-items: center; gap: 12px; }
+.pill { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 1px 12px; font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+.lang { display: flex; border: 1px solid var(--garnet-deep); border-radius: 8px; overflow: hidden; }
+.lang button { border: 0; background: transparent; padding: 3px 12px; font-size: 13px; cursor: pointer; color: var(--garnet-deep); }
+.lang button[aria-pressed="true"] { background: var(--garnet-deep); color: #fff; }
+nav.jump { display: flex; gap: 6px 22px; flex-wrap: wrap; padding-block: 10px; font-size: 14px; }
+nav.jump a { color: var(--garnet-deep); text-decoration: none; border-bottom: 1px solid transparent; }
+nav.jump a:hover { border-bottom-color: var(--garnet-deep); }
+
+/* Page title */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: center; padding-block: 40px 40px; }
+.eyebrow { display: flex; align-items: center; gap: 10px; color: var(--garnet); font-weight: 600; font-size: 15px; margin-bottom: 12px; }
+.eyebrow::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--saffron); flex: none; }
+.hero h1 { font-weight: 300; font-size: clamp(27px, 4vw, 42px); line-height: 1.5; text-wrap: balance; max-width: 21em; }
+html[lang="en"] .hero h1 { line-height: 1.25; }
+.hero p.lead { margin-top: 16px; color: var(--ink-soft); font-size: 17px; max-width: 34em; }
+.hero-art { position: relative; width: 196px; height: 196px; display: grid; place-items: center; }
+.hero-art::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: var(--dawn); }
+.hero-art::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--saffron-soft); }
+.hero-art svg { position: relative; }
+
+/* Why the name: the three parts of the mark */
+.story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px 44px; align-items: center; background: var(--wash); border-radius: 16px; padding: 20px 26px; margin-bottom: 48px; }
+.story h2 { font-size: 17px; font-weight: 600; color: var(--garnet-deep); margin-bottom: 4px; }
+.story p { font-size: 14.5px; color: var(--ink-soft); }
+.story ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.story li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13.5px; color: var(--ink-soft); line-height: 1.5; }
+.story li b { display: block; color: var(--ink); font-size: 14.5px; }
+.story .k-dot { --mk-arc: #DCCDB8; --mk-ray: #DCCDB8; }
+.story .k-arc { --mk-sun: #DCCDB8; --mk-ray: #DCCDB8; }
+.story .k-rays { --mk-sun: #DCCDB8; --mk-arc: #DCCDB8; }
+
+/* Sections */
+section { padding-block: 8px 56px; scroll-margin-top: 12px; }
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 24px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 26px; }
+.sec-head h2 { font-size: 19px; font-weight: 600; color: var(--garnet-deep); }
+.sec-head p { font-size: 14px; color: var(--ink-soft); }
+h3 { font-size: 15px; font-weight: 600; color: var(--garnet-deep); margin-bottom: 12px; }
+.split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 44px; align-items: start; }
+
+/* Stepper: the sun travels along the horizon line, one stop per step */
+.steps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--line); border-bottom: 1px solid var(--line); }
+.steps li { position: relative; }
+.steps li::before { content: ""; position: absolute; top: -8px; inset-inline-start: 18px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 2px solid var(--line); z-index: 1; }
+.steps li::after { content: ""; position: absolute; top: -2px; inset-inline-start: 0; height: 2px; width: 0; background: var(--saffron); }
+.steps li.is-done::before { background: var(--saffron); border-color: var(--saffron); }
+.steps li.is-done::after { width: 100%; }
+.steps li.is-current::before { background: var(--saffron); border-color: var(--garnet); box-shadow: 0 0 0 5px var(--saffron-soft); }
+.steps li.is-current::after { width: 24px; }
+.steps button { display: grid; gap: 2px; width: 100%; height: 100%; text-align: start; align-content: start; border: 0; background: transparent; padding: 18px 18px 16px; cursor: pointer; }
+.steps button:hover { background: var(--wash); }
+.steps .n { font-weight: 300; font-size: 30px; line-height: 1.2; color: var(--garnet); }
+.steps .ttl { font-weight: 600; font-size: 16px; }
+.steps .dt, .steps .trg { font-size: 13px; color: var(--ink-soft); }
+.steps .is-current button { background: var(--wash); }
+.steps .is-ahead button > span { opacity: .5; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-block: 16px 32px; }
+.btn { border: 1px solid var(--garnet-deep); background: transparent; color: var(--garnet-deep); border-radius: 8px; padding: 6px 16px; font-size: 14px; cursor: pointer; }
+.btn:hover:not(:disabled) { background: var(--wash); }
+.btn.primary { background: var(--garnet-deep); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--ink); }
+.btn:disabled { opacity: .4; cursor: default; }
+.controls .where { font-size: 14px; color: var(--ink-soft); margin-inline-start: 6px; }
+
+/* What the system did */
+.trigline { font-size: 15px; }
+.auto { font-size: 14px; color: var(--ink-soft); margin-bottom: 20px; }
+.acts { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 14px; }
+.acts li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; }
+.acts svg { margin-top: 5px; }
+.acts b { color: var(--garnet-deep); font-weight: 600; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+.basis { display: inline-block; font-size: 12.5px; border-radius: 999px; padding: 0 10px; white-space: nowrap; border: 1px solid var(--line); background: var(--card); color: var(--ink-soft); }
+.basis.b-consent { background: var(--dawn); border-color: var(--saffron); color: var(--ink); }
+.basis.b-aggregate { background: var(--wash); border-color: #D9A9B4; color: var(--ink); }
+.basis.b-no_consent, .basis.b-not_approved { background: transparent; border-style: dashed; border-color: var(--ink-soft); color: var(--ink); }
+.notes { display: grid; gap: 16px; }
+.note { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px 16px; }
+.note header { display: flex; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--ink-soft); margin-bottom: 6px; }
+.note h4 { font-size: 16px; font-weight: 600; }
+.note > p { margin-top: 2px; }
+.sent { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; margin: 12px 0 0; padding: 10px 14px; background: var(--dawn); border-radius: 8px; font-size: 14px; }
+.sent dt { color: var(--ink-soft); }
+.sent dd { margin: 0; }
+.lbl { font-size: 13px; color: var(--ink-soft); margin-top: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.chip { font-size: 12.5px; border-radius: 999px; padding: 0 10px; border: 1px dashed var(--ink-soft); color: var(--ink-soft); }
+.empty { color: var(--ink-soft); font-size: 14px; }
+
+/* Child profile card: white paper with a line of first light along the top */
+.card { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--saffron); border-radius: 14px; padding: 20px 24px 24px; }
+.card .id { font-weight: 300; font-size: 30px; line-height: 1.2; color: var(--garnet); }
+.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 18px; margin: 12px 0 0; font-size: 15px; }
+.kv dt { color: var(--ink-soft); font-size: 14px; }
+.kv dd { margin: 0; font-weight: 600; }
+.card h4 { font-size: 14px; font-weight: 600; color: var(--garnet-deep); margin-top: 18px; }
+.card .needs { list-style: none; margin: 4px 0 0; padding: 0; font-size: 15px; }
+.card .needs li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; }
+.card .needs svg { margin-top: 7px; }
+.card .do { margin-top: 6px; background: var(--wash); border-inline-start: 3px solid var(--garnet); padding: 10px 14px; font-weight: 600; }
+.by { margin-top: 16px; font-size: 13px; color: var(--ink-soft); display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.by .btn { font-size: 13px; padding: 3px 12px; }
+
+/* Forecast */
+.fc { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 52px; align-items: start; }
+.big { font-weight: 300; font-size: clamp(72px, 11vw, 112px); line-height: 1; color: var(--garnet); }
+.big + p { font-size: 17px; margin-top: 6px; }
+.pair { display: flex; gap: 40px; margin-top: 28px; flex-wrap: wrap; }
+.pair .v { font-weight: 300; font-size: 44px; line-height: 1.1; }
+.pair .k { font-size: 14px; color: var(--ink-soft); display: flex; align-items: center; gap: 8px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
+.sw.em { background: var(--garnet); }
+.sw.re { background: var(--saffron); }
+.chart { position: relative; }
+.legend { display: flex; gap: 20px; font-size: 13px; color: var(--ink-soft); margin-bottom: 10px; }
+.legend span { display: flex; align-items: center; gap: 8px; }
+.row { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 12px; align-items: center; }
+.row .cat { font-size: 14px; line-height: 1.3; }
+.track { position: relative; height: 34px; border-inline: 1px solid var(--line); background-image: linear-gradient(to right, var(--line) 1px, transparent 1px); background-size: 25% 100%; }
+.bar { position: absolute; inset-block: 7px; inset-inline: 0; display: flex; align-items: center; gap: 2px; }
+.seg { height: 100%; flex: none; }
+.seg.em { background: var(--garnet); }
+.seg.re { background: var(--saffron); border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.seg:hover, .seg:focus-visible { filter: brightness(.92); }
+.bar .val { font-weight: 600; font-size: 13px; margin-inline-start: 6px; }
+.axis { position: relative; height: 22px; margin-inline-start: 136px; font-size: 12px; color: var(--ink-soft); }
+.axis span { position: absolute; top: 4px; transform: translateX(-50%); }
+[dir="rtl"] .axis span { transform: translateX(50%); }
+.axis-title { margin-inline-start: 136px; font-size: 12px; color: var(--ink-soft); text-align: center; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: 13px; padding: 2px 10px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -130%); z-index: 2; }
+.pending { background: var(--wash); border-radius: 10px; padding: 28px 24px; color: var(--ink-soft); }
+.fine { font-size: 13px; color: var(--ink-soft); margin-top: 14px; max-width: 60em; }
+
+/* Tables */
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+td.n, th.n { text-align: end; font-variant-numeric: tabular-nums; }
+td b { font-weight: 600; }
+tfoot td { font-weight: 600; border-bottom: 0; }
+table.compact { margin-top: 18px; }
+tr.pick { cursor: pointer; }
+tr.pick:hover td { background: var(--wash); }
+tr.pick[aria-selected="true"] td { background: var(--wash); box-shadow: inset 0 -2px 0 var(--garnet); }
+tr.pick button { border: 0; background: none; padding: 0; cursor: pointer; font-weight: 600; color: var(--garnet-deep); }
+.ev { display: inline-block; font-size: 12.5px; border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: 0 8px; margin: 1px 0; white-space: nowrap; }
+.plain { white-space: pre-line; font-size: 15px; background: var(--wash); border-radius: 8px; padding: 12px 16px; margin-top: 14px; }
+
+/* Data flow */
+.flow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 250px) minmax(0, 1fr); align-items: stretch; }
+.flow-col { display: grid; grid-auto-rows: 1fr; gap: 14px; }
+.flow-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(96px, 1fr); align-items: center; }
+.flow-col.out .flow-row { grid-template-columns: minmax(96px, 1fr) minmax(0, 1fr); }
+.node { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font-size: 14.5px; font-weight: 600; line-height: 1.4; }
+.node small { display: block; font-weight: 400; font-size: 12.5px; color: var(--ink-soft); }
+.edge { padding-inline: 10px; font-size: 12.5px; color: var(--ink-soft); text-align: center; line-height: 1.35; }
+.edge i { display: block; height: 0; border-top: 1px solid var(--garnet-deep); position: relative; margin-top: 4px; }
+.edge i::after { content: ""; position: absolute; inset-inline-end: -1px; top: -5px; border-block: 4.5px solid transparent; border-inline-start: 8px solid var(--garnet-deep); }
+.proposed .node { background: transparent; border-style: dashed; border-color: var(--ink-soft); color: var(--ink-soft); }
+.proposed .edge i { border-top-style: dashed; }
+.core { --mk-arc: #fff; background: var(--garnet-deep); color: #fff; border-radius: 16px; padding: 20px 20px 18px; display: grid; align-content: center; justify-items: start; gap: 6px; }
+.core b { font-family: "Reem Kufi", var(--font); font-weight: 600; font-size: 26px; line-height: 1.3; }
+html[lang="en"] .core b { font-family: var(--font); font-size: 21px; }
+.core p { font-size: 14px; }
+.core p.empty { color: var(--saffron-soft); }
+.core ul { list-style: none; margin: 8px 0 0; padding: 8px 0 0; border-top: 1px solid rgba(255, 255, 255, .3); font-size: 13px; color: var(--saffron-soft); justify-self: stretch; }
+
+/* Console (live server only) */
+.console form { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; margin-bottom: 22px; }
+.console label { display: grid; gap: 2px; font-size: 13px; color: var(--ink-soft); }
+.console select { font: inherit; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; background: #fff; min-width: 150px; }
+.console .check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); padding-bottom: 6px; }
+.console input[type="checkbox"] { accent-color: var(--garnet-deep); }
+.error { color: var(--ink); border: 1px dashed var(--ink-soft); border-radius: 8px; padding: 8px 14px; font-size: 14px; }
+
+footer { border-top: 1px solid var(--garnet); padding-block: 18px 40px; font-size: 13.5px; color: var(--ink-soft); }
+footer p + p { margin-top: 6px; }
+[hidden] { display: none !important; }
+
+@media (max-width: 860px) {
+  .split, .fc, .story { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .story { gap: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; border-bottom: 0; }
+  .steps li:nth-child(n+3) { border-top: 2px solid var(--line); }
+  .flow { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .flow-row, .flow-col.out .flow-row { grid-template-columns: minmax(0, 1fr); }
+  .flow-col.out .edge { order: 2; }
+  .edge { text-align: start; padding: 2px 14px 0; }
+  .edge i { display: none; }
+  .hero-art { width: 150px; height: 150px; }
+  .hero-art svg { width: 112px; height: 112px; }
+}
+@media (max-width: 520px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding-block: 24px 28px; gap: 20px; }
+  .hero-art { width: 104px; height: 104px; order: -1; }
+  .hero-art::before { inset: 8px; }
+  .hero-art svg { width: 78px; height: 78px; }
+  .brand .tag { display: none; }
+  .story { padding: 18px; }
+  .story ul { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .row { grid-template-columns: 112px minmax(0, 1fr); }
+  .row .cat { font-size: 13px; }
+  .axis, .axis-title { margin-inline-start: 124px; }
+  .wrap { padding-inline: 16px; }
+  table { font-size: 14px; }
+  th, td { padding: 8px 7px; }
+  th { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- The Ishraqa mark: the child (dot) held in Sharjah's hand (arc), with five rays for the five agents. -->
+  <symbol id="mk-full" viewBox="0 0 64 64">
+    <g fill="none" stroke-linecap="round" stroke-width="3.4" style="stroke:var(--mk-ray)">
+      <path d="M44.12 24 50.19 20.5M39 18.88 42.5 12.81M32 17V10M25 18.88 21.5 12.81M19.88 24 13.81 20.5"/>
+    </g>
+    <path d="M11.32 34.65A21 21 0 0 0 52.68 34.65" fill="none" stroke-linecap="round" stroke-width="5.2" style="stroke:var(--mk-arc)"/>
+    <circle cx="32" cy="31" r="8" style="fill:var(--mk-sun)"/>
+  </symbol>
+  <symbol id="mk-mini" viewBox="0 0 64 64">
+    <path d="M9 32A23 23 0 0 0 55 32" fill="none" stroke-linecap="round" stroke-width="8" style="stroke:var(--mk-arc)"/>
+    <circle cx="32" cy="27" r="11" style="fill:var(--mk-sun)"/>
+  </symbol>
+</svg>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg class="mk" width="38" height="38"><use href="#mk-full"/></svg>
+      <b class="wordmark" lang="ar">إشراقة</b>
+      <span class="latin">Ishraqa</span>
+      <span class="tag" data-t="tagline"></span>
+    </div>
+    <div class="tools">
+      <span class="pill" data-t="synthetic"></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" id="lang-ar" aria-pressed="true">العربية</button>
+        <button type="button" id="lang-en" aria-pressed="false">English</button>
+      </div>
+    </div>
+  </header>
+  <nav class="jump" aria-label="Sections">
+    <a href="#journey" data-t="navJourney"></a>
+    <a href="#forecast" data-t="navForecast"></a>
+    <a href="#children" data-t="navChildren"></a>
+    <a href="#agents" data-t="navAgents"></a>
+    <a href="#flow" data-t="navFlow"></a>
+    <a href="#audit" data-t="navAudit"></a>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <p class="eyebrow" data-t="promise"></p>
+      <h1 id="h1"></h1>
+      <p class="lead" data-t="lead"></p>
+    </div>
+    <div class="hero-art"><svg class="mk" width="140" height="140"><use href="#mk-full"/></svg></div>
+  </div>
+
+  <aside class="story" aria-labelledby="story-h">
+    <div>
+      <h2 id="story-h" data-t="storyTitle"></h2>
+      <p data-t="storyText"></p>
+    </div>
+    <ul>
+      <li class="k-dot"><svg class="mk" width="40" height="40"><use href="#mk-full"/></svg><span><b data-t="keyDot"></b><span data-t="keyDotText"></span></span></li>
+      <li class="k-arc"><svg class="mk" width="40" height="40"><use href="#mk-full"/></svg><span><b data-t="keyArc"></b><span data-t="keyArcText"></span></span></li>
+      <li class="k-rays"><svg class="mk" width="40" height="40"><use href="#mk-full"/></svg><span><b data-t="keyRays"></b><span data-t="keyRaysText"></span></span></li>
+    </ul>
+  </aside>
+
+  <main id="app" hidden>
+    <section id="journey">
+      <div class="sec-head"><h2 data-t="journeyTitle"></h2><p data-t="journeySub"></p></div>
+      <ol class="steps" id="steps"></ol>
+      <div class="controls">
+        <button type="button" class="btn primary" id="play"></button>
+        <button type="button" class="btn" id="prev" data-t="prev"></button>
+        <button type="button" class="btn" id="next" data-t="next"></button>
+        <span class="where" id="where" aria-live="polite"></span>
+      </div>
+      <div class="split">
+        <div>
+          <h3 data-t="whatHappened"></h3>
+          <div id="trigger"></div>
+          <ul class="acts" id="actions"></ul>
+          <h3 data-t="sent"></h3>
+          <div class="notes" id="notes"></div>
+        </div>
+        <div>
+          <h3 data-t="profileAfter"></h3>
+          <div id="profile"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="forecast">
+      <div class="sec-head"><h2 data-t="forecastTitle"></h2><p id="forecast-sub"></p></div>
+      <div id="forecast-body"></div>
+    </section>
+
+    <section id="children">
+      <div class="sec-head"><h2 data-t="childrenTitle"></h2><p data-t="childrenSub"></p></div>
+      <div class="split">
+        <div class="scroll"><table id="children-table"></table></div>
+        <div id="child-detail"></div>
+      </div>
+    </section>
+
+    <section id="agents">
+      <div class="sec-head"><h2 data-t="agentsTitle"></h2><p data-t="agentsSub"></p></div>
+      <div class="scroll"><table id="agents-table"></table></div>
+      <h3 style="margin-top:36px" data-t="triggersTitle"></h3>
+      <div class="scroll"><table id="triggers-table"></table></div>
+    </section>
+
+    <section id="flow">
+      <div class="sec-head"><h2 data-t="flowTitle"></h2><p data-t="flowSub"></p></div>
+      <div class="flow" id="flow-body"></div>
+      <p class="fine" data-t="flowLegend"></p>
+    </section>
+
+    <section id="audit">
+      <div class="sec-head"><h2 data-t="auditTitle"></h2><p data-t="auditSub"></p></div>
+      <div class="scroll"><table id="audit-table"></table></div>
+    </section>
+
+    <section id="console" class="console" hidden>
+      <div class="sec-head"><h2 data-t="consoleTitle"></h2><p data-t="consoleSub"></p></div>
+      <form id="console-form">
+        <label><span data-t="trigger"></span><select id="c-type"></select></label>
+        <label id="c-child-wrap"><span data-t="child"></span><select id="c-child"></select></label>
+        <label id="c-cond-wrap"><span data-t="colCondition"></span><select id="c-cond"></select></label>
+        <label id="c-status-wrap"><span data-t="status"></span><select id="c-status"></select></label>
+        <label class="check" id="c-consent-wrap"><input type="checkbox" id="c-consent" checked><span data-t="consent"></span></label>
+        <button type="submit" class="btn primary" data-t="send"></button>
+      </form>
+      <div id="console-out"></div>
+    </section>
+  </main>
+  <p id="boot" class="pending"></p>
+
+  <footer>
+    <p id="disclaimer"></p>
+    <p data-t="identityNote"></p>
+    <p id="engine"></p>
+  </footer>
+</div>
+
+<script id="snapshot" type="application/json">{"meta": {"engine": "child360 0.1.0", "summarizer": "rules", "as_of": "2026-12-01", "target_date": "2027-09-01", "registry_size": 605, "scenario_child": "CH001", "disclaimer": {"ar": "جميع الأرقام افتراضية، والتكامل مع الجهات مقترح. مشاركة بيانات الطفل الفردية تكون وفق الصلاحيات والموافقات اللازمة، بينما تكون توقعات التخطيط السنوي مجمّعة دون بيانات تعريفية.", "en": "All figures are synthetic and the integration with entities is proposed. Individual child data is shared only within permissions and the required consents; annual planning forecasts are aggregated and carry no identifying data."}}, "agents": [{"key": "identity", "label": {"ar": "وكيل الهوية", "en": "Identity Agent"}, "function": {"ar": "إنشاء وتحديث ملف الطفل من بيانات ICP", "en": "Creates and updates the child's profile from ICP data"}, "subscriptions": ["birth.registered", "identity.updated"], "actions": 1}, {"key": "health", "label": {"ar": "وكيل الصحة", "en": "Health Agent"}, "function": {"ar": "متابعة التحديثات الصحية والتشخيصات المعتمدة", "en": "Follows health updates and approved diagnoses"}, "subscriptions": ["diagnosis.recorded"], "actions": 1}, {"key": "profile", "label": {"ar": "وكيل ملف الطفل", "en": "Child Profile Agent"}, "function": {"ar": "إعداد ملخص متجدد عن حالة الطفل واحتياجاته", "en": "Keeps a rolling summary of the child's situation and needs"}, "subscriptions": ["profile.changed"], "actions": 3}, {"key": "transition", "label": {"ar": "وكيل الانتقال", "en": "Transition Agent"}, "function": {"ar": "تنسيق انتقال الطفل إلى الحضانة والمدرسة والجهات المعنية", "en": "Coordinates the child's move to nursery, school and the concerned entities"}, "subscriptions": ["nursery.registered", "school.registered", "summary.updated"], "actions": 3}, {"key": "forecasting", "label": {"ar": "وكيل التنبؤ", "en": "Forecasting Agent"}, "function": {"ar": "التنبؤ بأعداد الأطفال المتوقع احتياجهم للخدمات مستقبلاً", "en": "Forecasts how many children are expected to need services"}, "subscriptions": ["planning.annual_cycle"], "actions": 4}], "triggers": [{"type": "birth.registered", "label": {"ar": "ولادة جديدة", "en": "New birth"}, "action": {"ar": "إنشاء ملف للطفل", "en": "Create the child's profile"}, "source": "icp"}, {"type": "diagnosis.recorded", "label": {"ar": "تشخيص طبي جديد", "en": "New medical diagnosis"}, "action": {"ar": "تحديث ملخص حالة الطفل", "en": "Update the child's summary"}, "source": "health"}, {"type": "nursery.registered", "label": {"ar": "تسجيل في الحضانة", "en": "Nursery registration"}, "action": {"ar": "إخطار الحضانة باحتياجات الطفل ذات الصلة، وفق الصلاحيات", "en": "Notify the nursery of the child's relevant needs, within permissions"}, "source": "nursery"}, {"type": "school.registered", "label": {"ar": "تسجيل في المدرسة", "en": "School registration"}, "action": {"ar": "مشاركة ملخص الاحتياجات التعليمية", "en": "Share the educational needs summary"}, "source": "school"}, {"type": "planning.annual_cycle", "label": {"ar": "دورة التخطيط السنوية", "en": "Annual planning cycle"}, "action": {"ar": "إرسال توقعات أعداد الأطفال للجهات المعنية", "en": "Send child-number forecasts to the concerned entities"}, "source": "planning"}], "steps": [{"index": 1, "key": "birth", "title": {"ar": "الولادة", "en": "Birth"}, "date": "2023-06-15", "trigger": {"type": "birth.registered", "label": {"ar": "ولادة جديدة", "en": "New birth"}, "action": {"ar": "إنشاء ملف للطفل", "en": "Create the child's profile"}, "source": "icp"}, "actions": [{"seq": 19, "date": "2023-06-15", "agent": "identity", "trigger": "birth.registered", "action": {"ar": "أنشأ ملف الطفل من بيانات الهوية", "en": "Created the child's profile from identity data"}, "child_id": "CH001", "recipient": null, "fields": ["child_id", "dob", "nationality", "residency"], "basis": "internal"}, {"seq": 20, "date": "2023-06-15", "agent": "profile", "trigger": "profile.changed", "action": {"ar": "أعدّ الملخص الأول لحالة الطفل", "en": "Prepared the child's first summary"}, "child_id": "CH001", "recipient": null, "fields": ["support_needs", "recommended_action", "upcoming_transition"], "basis": "internal"}], "notifications": [], "profile": {"child_id": "CH001", "as_of": "2023-06-15", "dob": "2023-06-12", "age": {"ar": "أقل من سنة", "en": "under 1 year"}, "nationality": {"ar": "إماراتي", "en": "Emirati"}, "residency": {"ar": "مدينة الشارقة", "en": "Sharjah City"}, "has_condition": false, "condition": {"ar": "لا توجد حالة محددة", "en": "No identified condition"}, "condition_short": {"ar": "لا توجد حالة محددة", "en": "No identified condition"}, "diagnosis_date": null, "provider": null, "clinical_note": null, "upcoming_transition": {"ar": "الحضانة", "en": "Nursery"}, "start_date": null, "facility": null, "consents": [], "narrative": {"ar": "طفل إماراتي عمره أقل من سنة، دون حالة محددة. الانتقال القادم: الحضانة. تستمر متابعة النمو الدورية.", "en": "Emirati child aged under 1 year with no identified condition. Upcoming transition: Nursery. Routine developmental follow-up continues."}, "support_needs": [{"ar": "متابعة النمو الدورية", "en": "Routine developmental follow-up"}], "recommended_action": {"ar": "لا إجراء إضافي؛ تستمر متابعة النمو الدورية.", "en": "No additional action; routine developmental follow-up continues."}, "generated_by": "rules"}, "forecast": null}, {"index": 2, "key": "diagnosis", "title": {"ar": "تشخيص التوحد", "en": "Autism diagnosis"}, "date": "2026-03-04", "trigger": {"type": "diagnosis.recorded", "label": {"ar": "تشخيص طبي جديد", "en": "New medical diagnosis"}, "action": {"ar": "تحديث ملخص حالة الطفل", "en": "Update the child's summary"}, "source": "health"}, "actions": [{"seq": 24, "date": "2026-03-04", "agent": "health", "trigger": "diagnosis.recorded", "action": {"ar": "تحقق من اعتماد التشخيص وأضافه إلى السجل الصحي", "en": "Verified the diagnosis is approved and added it to the health record"}, "child_id": "CH001", "recipient": null, "fields": ["condition", "diagnosis_date", "provider", "clinical_note"], "basis": "internal"}, {"seq": 25, "date": "2026-03-04", "agent": "profile", "trigger": "profile.changed", "action": {"ar": "حدّث ملخص حالة الطفل واحتياجاته", "en": "Updated the summary of the child's situation and needs"}, "child_id": "CH001", "recipient": null, "fields": ["support_needs", "recommended_action", "upcoming_transition"], "basis": "internal"}, {"seq": 26, "date": "2026-03-04", "agent": "transition", "trigger": "summary.updated", "action": {"ar": "أحال الطفل إلى مدينة الشارقة للخدمات الإنسانية (SCHS) مع احتياجاته ذات الصلة", "en": "Referred the child to Sharjah City for Humanitarian Services (SCHS) with the relevant needs"}, "child_id": "CH001", "recipient": "schs", "fields": ["child_id", "age", "nationality", "residency", "condition", "diagnosis_date", "support_needs", "recommended_action"], "basis": "consent"}], "notifications": [{"id": 3, "date": "2026-03-04", "agent": "transition", "recipient": "schs", "facility": null, "kind": "referral", "child_id": "CH001", "subject": {"ar": "إحالة إلى خدمات التدخل المبكر", "en": "Referral to early intervention services"}, "body": {"ar": "الطفل CH001 شُخّص حديثاً وعمره سنتان. إحالة الطفل إلى خدمات التدخل المبكر في مدينة الشارقة للخدمات الإنسانية.", "en": "Child CH001 has a new diagnosis at age 2 years. Refer the child to SCHS early intervention services."}, "shared": [{"field": "child_id", "value": {"ar": "CH001", "en": "CH001"}}, {"field": "age", "value": {"ar": "سنتان", "en": "2 years"}}, {"field": "nationality", "value": {"ar": "إماراتي", "en": "Emirati"}}, {"field": "residency", "value": {"ar": "مدينة الشارقة", "en": "Sharjah City"}}, {"field": "condition", "value": {"ar": "التوحد", "en": "Autism"}}, {"field": "diagnosis_date", "value": {"ar": "4 مارس 2026", "en": "4 March 2026"}}, {"field": "support_needs", "value": {"ar": "خطة دعم فردية، روتين يومي ثابت ووسائل بصرية، تهيئة تدريجية للبيئة الجديدة، تنسيق مع أخصائيي النطق والعلاج الوظيفي", "en": "Individualized support plan, Predictable routines and visual supports, Gradual familiarization with the new setting, Coordination with speech and occupational therapy"}}, {"field": "recommended_action", "value": {"ar": "إحالة الطفل إلى خدمات التدخل المبكر في مدينة الشارقة للخدمات الإنسانية.", "en": "Refer the child to SCHS early intervention services."}}], "withheld": ["dob", "provider", "clinical_note", "start_date"], "basis": "consent"}], "profile": {"child_id": "CH001", "as_of": "2026-03-04", "dob": "2023-06-12", "age": {"ar": "سنتان", "en": "2 years"}, "nationality": {"ar": "إماراتي", "en": "Emirati"}, "residency": {"ar": "مدينة الشارقة", "en": "Sharjah City"}, "has_condition": true, "condition": {"ar": "توحد مشخّص سريرياً", "en": "Clinically diagnosed autism"}, "condition_short": {"ar": "التوحد", "en": "Autism"}, "diagnosis_date": "2026-03-04", "provider": {"ar": "عيادة نمو الطفل (افتراضية)", "en": "Child development clinic (synthetic)"}, "clinical_note": {"ar": "يتجاوب مع الجداول البصرية، ويتأثر بالأصوات المرتفعة.", "en": "Responds well to visual schedules; sensitive to loud environments."}, "upcoming_transition": {"ar": "التدخل المبكر", "en": "Early intervention"}, "start_date": null, "facility": null, "consents": [{"recipient": "schs", "date": "2026-03-04"}], "narrative": {"ar": "طفل إماراتي عمره سنتان، لديه توحد مشخّص سريرياً. الانتقال القادم: التدخل المبكر. أولويات الدعم: خطة دعم فردية، روتين يومي ثابت ووسائل بصرية، تهيئة تدريجية للبيئة الجديدة، تنسيق مع أخصائيي النطق والعلاج الوظيفي.", "en": "Emirati child aged 2 years with clinically diagnosed autism. Upcoming transition: Early intervention. Support priorities: individualized support plan, predictable routines and visual supports, gradual familiarization with the new setting, coordination with speech and occupational therapy."}, "support_needs": [{"ar": "خطة دعم فردية", "en": "Individualized support plan"}, {"ar": "روتين يومي ثابت ووسائل بصرية", "en": "Predictable routines and visual supports"}, {"ar": "تهيئة تدريجية للبيئة الجديدة", "en": "Gradual familiarization with the new setting"}, {"ar": "تنسيق مع أخصائيي النطق والعلاج الوظيفي", "en": "Coordination with speech and occupational therapy"}], "recommended_action": {"ar": "إحالة الطفل إلى خدمات التدخل المبكر في مدينة الشارقة للخدمات الإنسانية.", "en": "Refer the child to SCHS early intervention services."}, "generated_by": "rules"}, "forecast": null}, {"index": 3, "key": "nursery", "title": {"ar": "الانتقال إلى الحضانة", "en": "Nursery transition"}, "date": "2026-11-10", "trigger": {"type": "nursery.registered", "label": {"ar": "تسجيل في الحضانة", "en": "Nursery registration"}, "action": {"ar": "إخطار الحضانة باحتياجات الطفل ذات الصلة، وفق الصلاحيات", "en": "Notify the nursery of the child's relevant needs, within permissions"}, "source": "nursery"}, "actions": [{"seq": 31, "date": "2026-11-10", "agent": "transition", "trigger": "nursery.registered", "action": {"ar": "سجّل انتقال الطفل القادم إلى الحضانة", "en": "Recorded the child's upcoming move to nursery"}, "child_id": "CH001", "recipient": null, "fields": ["upcoming_transition", "start_date"], "basis": "internal"}, {"seq": 32, "date": "2026-11-10", "agent": "profile", "trigger": "profile.changed", "action": {"ar": "حدّث الملخص بعد تسجيل المرحلة القادمة", "en": "Refreshed the summary after the next stage was registered"}, "child_id": "CH001", "recipient": null, "fields": ["support_needs", "recommended_action", "upcoming_transition"], "basis": "internal"}, {"seq": 33, "date": "2026-11-10", "agent": "transition", "trigger": "summary.updated", "action": {"ar": "أخطر حضانة افتراضية N-07 باحتياجات الطفل ذات الصلة", "en": "Notified Synthetic nursery N-07 of the child's relevant needs"}, "child_id": "CH001", "recipient": "nursery", "fields": ["child_id", "age", "condition", "support_needs", "recommended_action", "start_date"], "basis": "consent"}], "notifications": [{"id": 4, "date": "2026-11-10", "agent": "transition", "recipient": "nursery", "facility": {"ar": "حضانة افتراضية N-07", "en": "Synthetic nursery N-07"}, "kind": "transition_notice", "child_id": "CH001", "subject": {"ar": "إشعار استباقي: طفل قادم يحتاج دعماً فردياً", "en": "Advance notice: an incoming child needs individualized support"}, "body": {"ar": "ينضم الطفل CH001 في 30 أغسطس 2027. تنسيق الدعم الفردي مع الحضانة.", "en": "Child CH001 joins on 30 August 2027. Coordinate individualized support with the nursery."}, "shared": [{"field": "child_id", "value": {"ar": "CH001", "en": "CH001"}}, {"field": "age", "value": {"ar": "3 سنوات", "en": "3 years"}}, {"field": "condition", "value": {"ar": "التوحد", "en": "Autism"}}, {"field": "support_needs", "value": {"ar": "خطة دعم فردية، روتين يومي ثابت ووسائل بصرية، تهيئة تدريجية للبيئة الجديدة، تنسيق مع أخصائيي النطق والعلاج الوظيفي", "en": "Individualized support plan, Predictable routines and visual supports, Gradual familiarization with the new setting, Coordination with speech and occupational therapy"}}, {"field": "recommended_action", "value": {"ar": "تنسيق الدعم الفردي مع الحضانة.", "en": "Coordinate individualized support with the nursery."}}, {"field": "start_date", "value": {"ar": "30 أغسطس 2027", "en": "30 August 2027"}}], "withheld": ["dob", "nationality", "residency", "diagnosis_date", "provider", "clinical_note"], "basis": "consent"}], "profile": {"child_id": "CH001", "as_of": "2026-11-10", "dob": "2023-06-12", "age": {"ar": "3 سنوات", "en": "3 years"}, "nationality": {"ar": "إماراتي", "en": "Emirati"}, "residency": {"ar": "مدينة الشارقة", "en": "Sharjah City"}, "has_condition": true, "condition": {"ar": "توحد مشخّص سريرياً", "en": "Clinically diagnosed autism"}, "condition_short": {"ar": "التوحد", "en": "Autism"}, "diagnosis_date": "2026-03-04", "provider": {"ar": "عيادة نمو الطفل (افتراضية)", "en": "Child development clinic (synthetic)"}, "clinical_note": {"ar": "يتجاوب مع الجداول البصرية، ويتأثر بالأصوات المرتفعة.", "en": "Responds well to visual schedules; sensitive to loud environments."}, "upcoming_transition": {"ar": "الحضانة", "en": "Nursery"}, "start_date": "2027-08-30", "facility": {"ar": "حضانة افتراضية N-07", "en": "Synthetic nursery N-07"}, "consents": [{"recipient": "schs", "date": "2026-03-04"}, {"recipient": "nursery", "date": "2026-11-10"}], "narrative": {"ar": "طفل إماراتي عمره 3 سنوات، لديه توحد مشخّص سريرياً. الانتقال القادم: الحضانة (يبدأ الدوام في 30 أغسطس 2027). أولويات الدعم: خطة دعم فردية، روتين يومي ثابت ووسائل بصرية، تهيئة تدريجية للبيئة الجديدة، تنسيق مع أخصائيي النطق والعلاج الوظيفي.", "en": "Emirati child aged 3 years with clinically diagnosed autism. Upcoming transition: Nursery (starting 30 August 2027). Support priorities: individualized support plan, predictable routines and visual supports, gradual familiarization with the new setting, coordination with speech and occupational therapy."}, "support_needs": [{"ar": "خطة دعم فردية", "en": "Individualized support plan"}, {"ar": "روتين يومي ثابت ووسائل بصرية", "en": "Predictable routines and visual supports"}, {"ar": "تهيئة تدريجية للبيئة الجديدة", "en": "Gradual familiarization with the new setting"}, {"ar": "تنسيق مع أخصائيي النطق والعلاج الوظيفي", "en": "Coordination with speech and occupational therapy"}], "recommended_action": {"ar": "تنسيق الدعم الفردي مع الحضانة.", "en": "Coordinate individualized support with the nursery."}, "generated_by": "rules"}, "forecast": null}, {"index": 4, "key": "forecast", "title": {"ar": "التوقعات السنوية", "en": "Annual forecast"}, "date": "2026-12-01", "trigger": {"type": "planning.annual_cycle", "label": {"ar": "دورة التخطيط السنوية", "en": "Annual planning cycle"}, "action": {"ar": "إرسال توقعات أعداد الأطفال للجهات المعنية", "en": "Send child-number forecasts to the concerned entities"}, "source": "planning"}, "actions": [{"seq": 34, "date": "2026-12-01", "agent": "forecasting", "trigger": "planning.annual_cycle", "action": {"ar": "احتسب توقعات سبتمبر 2027 من سجل فيه 605 من الملفات، دون بيانات تعريفية", "en": "Computed the September 2027 forecast from 605 profiles, without identifiers"}, "child_id": null, "recipient": null, "fields": ["aggregate_counts"], "basis": "aggregate"}, {"seq": 35, "date": "2026-12-01", "agent": "forecasting", "trigger": "planning.annual_cycle", "action": {"ar": "أرسل التوقعات المجمّعة إلى مدينة الشارقة للخدمات الإنسانية (SCHS)", "en": "Sent the aggregate forecast to Sharjah City for Humanitarian Services (SCHS)"}, "child_id": null, "recipient": "schs", "fields": ["aggregate_counts"], "basis": "aggregate"}, {"seq": 36, "date": "2026-12-01", "agent": "forecasting", "trigger": "planning.annual_cycle", "action": {"ar": "أرسل التوقعات المجمّعة إلى قطاع الحضانات", "en": "Sent the aggregate forecast to Nurseries sector"}, "child_id": null, "recipient": "nurseries_sector", "fields": ["aggregate_counts"], "basis": "aggregate"}, {"seq": 37, "date": "2026-12-01", "agent": "forecasting", "trigger": "planning.annual_cycle", "action": {"ar": "أرسل التوقعات المجمّعة إلى قطاع المدارس", "en": "Sent the aggregate forecast to Schools sector"}, "child_id": null, "recipient": "schools_sector", "fields": ["aggregate_counts"], "basis": "aggregate"}], "notifications": [{"id": 5, "date": "2026-12-01", "agent": "forecasting", "recipient": "schs", "facility": null, "kind": "forecast", "child_id": null, "subject": {"ar": "توقعات الطلب على الخدمات – سبتمبر 2027", "en": "Service demand forecast – September 2027"}, "body": {"ar": "170 طفلاً يُتوقع احتياجهم للخدمات في سبتمبر 2027، موزعين حسب الحالة والجنسية والمرحلة.", "en": "170 children expected to need services in September 2027, broken down by condition, nationality and stage."}, "shared": [{"field": "aggregate_counts", "value": {"ar": "170 طفلاً", "en": "170 children"}}], "withheld": [], "basis": "aggregate"}, {"id": 6, "date": "2026-12-01", "agent": "forecasting", "recipient": "nurseries_sector", "facility": null, "kind": "forecast", "child_id": null, "subject": {"ar": "توقعات الطلب على الخدمات – سبتمبر 2027", "en": "Service demand forecast – September 2027"}, "body": {"ar": "74 طفلاً من ذوي الحالات المحددة يُتوقع وجودهم في مرحلة الحضانة في سبتمبر 2027.", "en": "74 children with an identified condition expected at the nursery stage in September 2027."}, "shared": [{"field": "aggregate_counts", "value": {"ar": "74 طفلاً", "en": "74 children"}}], "withheld": [], "basis": "aggregate"}, {"id": 7, "date": "2026-12-01", "agent": "forecasting", "recipient": "schools_sector", "facility": null, "kind": "forecast", "child_id": null, "subject": {"ar": "توقعات الطلب على الخدمات – سبتمبر 2027", "en": "Service demand forecast – September 2027"}, "body": {"ar": "48 طفلاً من ذوي الحالات المحددة يُتوقع وجودهم في مرحلة المدرسة في سبتمبر 2027.", "en": "48 children with an identified condition expected at the school stage in September 2027."}, "shared": [{"field": "aggregate_counts", "value": {"ar": "48 طفلاً", "en": "48 children"}}], "withheld": [], "basis": "aggregate"}], "profile": {"child_id": "CH001", "as_of": "2026-12-01", "dob": "2023-06-12", "age": {"ar": "3 سنوات", "en": "3 years"}, "nationality": {"ar": "إماراتي", "en": "Emirati"}, "residency": {"ar": "مدينة الشارقة", "en": "Sharjah City"}, "has_condition": true, "condition": {"ar": "توحد مشخّص سريرياً", "en": "Clinically diagnosed autism"}, "condition_short": {"ar": "التوحد", "en": "Autism"}, "diagnosis_date": "2026-03-04", "provider": {"ar": "عيادة نمو الطفل (افتراضية)", "en": "Child development clinic (synthetic)"}, "clinical_note": {"ar": "يتجاوب مع الجداول البصرية، ويتأثر بالأصوات المرتفعة.", "en": "Responds well to visual schedules; sensitive to loud environments."}, "upcoming_transition": {"ar": "الحضانة", "en": "Nursery"}, "start_date": "2027-08-30", "facility": {"ar": "حضانة افتراضية N-07", "en": "Synthetic nursery N-07"}, "consents": [{"recipient": "schs", "date": "2026-03-04"}, {"recipient": "nursery", "date": "2026-11-10"}], "narrative": {"ar": "طفل إماراتي عمره 3 سنوات، لديه توحد مشخّص سريرياً. الانتقال القادم: الحضانة (يبدأ الدوام في 30 أغسطس 2027). أولويات الدعم: خطة دعم فردية، روتين يومي ثابت ووسائل بصرية، تهيئة تدريجية للبيئة الجديدة، تنسيق مع أخصائيي النطق والعلاج الوظيفي.", "en": "Emirati child aged 3 years with clinically diagnosed autism. Upcoming transition: Nursery (starting 30 August 2027). Support priorities: individualized support plan, predictable routines and visual supports, gradual familiarization with the new setting, coordination with speech and occupational therapy."}, "support_needs": [{"ar": "خطة دعم فردية", "en": "Individualized support plan"}, {"ar": "روتين يومي ثابت ووسائل بصرية", "en": "Predictable routines and visual supports"}, {"ar": "تهيئة تدريجية للبيئة الجديدة", "en": "Gradual familiarization with the new setting"}, {"ar": "تنسيق مع أخصائيي النطق والعلاج الوظيفي", "en": "Coordination with speech and occupational therapy"}], "recommended_action": {"ar": "تنسيق الدعم الفردي مع الحضانة.", "en": "Coordinate individualized support with the nursery."}, "generated_by": "rules"}, "forecast": {"target_date": "2027-09-01", "as_of": "2026-12-01", "total": 170, "by_nationality": {"emirati": 120, "resident": 50}, "by_condition": [{"condition": "autism", "label": {"ar": "التوحد", "en": "Autism"}, "total": 62, "emirati": 44, "resident": 18}, {"condition": "speech_delay", "label": {"ar": "تأخر النطق", "en": "Speech delay"}, "total": 54, "emirati": 38, "resident": 16}, {"condition": "developmental_delay", "label": {"ar": "تأخر نمائي", "en": "Developmental delay"}, "total": 34, "emirati": 24, "resident": 10}, {"condition": "hearing_impairment", "label": {"ar": "ضعف السمع", "en": "Hearing impairment"}, "total": 20, "emirati": 14, "resident": 6}], "by_stage": [{"stage": "early_intervention", "label": {"ar": "التدخل المبكر", "en": "Early intervention"}, "total": 48}, {"stage": "nursery", "label": {"ar": "الحضانة", "en": "Nursery"}, "total": 74}, {"stage": "school", "label": {"ar": "المدرسة", "en": "School"}, "total": 48}], "registry_size": 605, "min_cell": 5, "method": {"ar": "الأطفال ذوو التشخيص المعتمد في السجل، بعد احتساب أعمارهم في التاريخ المستهدف، ممن هم دون 7 سنوات.", "en": "Children in the registry with an approved diagnosis, aged forward to the target date, who are under 7."}}}], "children": [{"child_id": "CH001", "as_of": "2026-12-01", "dob": "2023-06-12", "age": {"ar": "3 سنوات", "en": "3 years"}, "nationality": {"ar": "إماراتي", "en": "Emirati"}, "residency": {"ar": "مدينة الشارقة", "en": "Sharjah City"}, "has_condition": true, "condition": {"ar": "توحد مشخّص سريرياً", "en": "Clinically diagnosed autism"}, "condition_short": {"ar": "التوحد", "en": "Autism"}, "diagnosis_date": "2026-03-04", "provider": {"ar": "عيادة نمو الطفل (افتراضية)", "en": "Child development clinic (synthetic)"}, "clinical_note": {"ar": "يتجاوب مع الجداول البصرية، ويتأثر بالأصوات المرتفعة.", "en": "Responds well to visual schedules; sensitive to loud environments."}, "upcoming_transition": {"ar": "الحضانة", "en": "Nursery"}, "start_date": "2027-08-30", "facility": {"ar": "حضانة افتراضية N-07", "en": "Synthetic nursery N-07"}, "consents": [{"recipient": "schs", "date": "2026-03-04"}, {"recipient": "nursery", "date": "2026-11-10"}], "narrative": {"ar": "طفل إماراتي عمره 3 سنوات، لديه توحد مشخّص سريرياً. الانتقال القادم: الحضانة (يبدأ الدوام في 30 أغسطس 2027). أولويات الدعم: خطة دعم فردية، روتين يومي ثابت ووسائل بصرية، تهيئة تدريجية للبيئة الجديدة، تنسيق مع أخصائيي النطق والعلاج الوظيفي.", "en": "Emirati child aged 3 years with clinically diagnosed autism. Upcoming transition: Nursery (starting 30 August 2027). Support priorities: individualized support plan, predictable routines and visual supports, gradual familiarization with the new setting, coordination with speech and occupational therapy."}, "support_needs": [{"ar": "خطة دعم فردية", "en": "Individualized support plan"}, {"ar": "روتين يومي ثابت ووسائل بصرية", "en": "Predictable routines and visual supports"}, {"ar": "تهيئة تدريجية للبيئة الجديدة", "en": "Gradual familiarization with the new setting"}, {"ar": "تنسيق مع أخصائيي النطق والعلاج الوظيفي", "en": "Coordination with speech and occupational therapy"}], "recommended_action": {"ar": "تنسيق الدعم الفردي مع الحضانة.", "en": "Coordinate individualized support with the nursery."}, "generated_by": "rules"}, {"child_id": "CH002", "as_of": "2026-12-01", "dob": "2022-04-20", "age": {"ar": "4 سنوات", "en": "4 years"}, "nationality": {"ar": "إماراتي", "en": "Emirati"}, "residency": {"ar": "مدينة الشارقة", "en": "Sharjah City"}, "has_condition": true, "condition": {"ar": "تأخر نطق مشخّص سريرياً", "en": "Clinically diagnosed speech delay"}, "condition_short": {"ar": "تأخر النطق", "en": "Speech delay"}, "diagnosis_date": "2025-09-14", "provider": {"ar": "جهة صحية (افتراضية)", "en": "Healthcare provider (synthetic)"}, "clinical_note": null, "upcoming_transition": {"ar": "الحضانة", "en": "Nursery"}, "start_date": null, "facility": null, "consents": [{"recipient": "schs", "date": "2025-09-14"}], "narrative": {"ar": "طفل إماراتي عمره 4 سنوات، لديه تأخر نطق مشخّص سريرياً. الانتقال القادم: الحضانة. أولويات الدعم: متابعة جلسات علاج النطق واللغة، أنشطة صفية غنية باللغة، مراجعة دورية للتقدّم.", "en": "Emirati child aged 4 years with clinically diagnosed speech delay. Upcoming transition: Nursery. Support priorities: ongoing speech and language therapy, language-rich classroom activities, periodic progress review."}, "support_needs": [{"ar": "متابعة جلسات علاج النطق واللغة", "en": "Ongoing speech and language therapy"}, {"ar": "أنشطة صفية غنية باللغة", "en": "Language-rich classroom activities"}, {"ar": "مراجعة دورية للتقدّم", "en": "Periodic progress review"}], "recommended_action": {"ar": "تنسيق الدعم الفردي مع الحضانة.", "en": "Coordinate individualized support with the nursery."}, "generated_by": "rules"}, {"child_id": "CH003", "as_of": "2026-12-01", "dob": "2021-02-09", "age": {"ar": "5 سنوات", "en": "5 years"}, "nationality": {"ar": "مقيم", "en": "Resident"}, "residency": {"ar": "مدينة الشارقة", "en": "Sharjah City"}, "has_condition": true, "condition": {"ar": "ضعف سمع مشخّص سريرياً", "en": "Clinically diagnosed hearing impairment"}, "condition_short": {"ar": "ضعف السمع", "en": "Hearing impairment"}, "diagnosis_date": "2022-11-02", "provider": {"ar": "جهة صحية (افتراضية)", "en": "Healthcare provider (synthetic)"}, "clinical_note": null, "upcoming_transition": {"ar": "المدرسة", "en": "School"}, "start_date": null, "facility": null, "consents": [{"recipient": "schs", "date": "2022-11-02"}], "narrative": {"ar": "طفل مقيم عمره 5 سنوات، لديه ضعف سمع مشخّص سريرياً. الانتقال القادم: المدرسة. أولويات الدعم: مقعد قريب من المعلمة، وسائل سمعية مساعدة وإشارات بصرية، تنسيق مع أخصائي السمعيات.", "en": "Resident child aged 5 years with clinically diagnosed hearing impairment. Upcoming transition: School. Support priorities: seating close to the teacher, assistive listening devices and visual cues, coordination with audiology."}, "support_needs": [{"ar": "مقعد قريب من المعلمة", "en": "Seating close to the teacher"}, {"ar": "وسائل سمعية مساعدة وإشارات بصرية", "en": "Assistive listening devices and visual cues"}, {"ar": "تنسيق مع أخصائي السمعيات", "en": "Coordination with audiology"}], "recommended_action": {"ar": "مشاركة ملخص الاحتياجات التعليمية مع المدرسة.", "en": "Share the educational needs summary with the school."}, "generated_by": "rules"}, {"child_id": "CH004", "as_of": "2026-12-01", "dob": "2024-08-17", "age": {"ar": "سنتان", "en": "2 years"}, "nationality": {"ar": "إماراتي", "en": "Emirati"}, "residency": {"ar": "خورفكان", "en": "Khorfakkan"}, "has_condition": true, "condition": {"ar": "تأخر نمائي مشخّص سريرياً", "en": "Clinically diagnosed developmental delay"}, "condition_short": {"ar": "تأخر نمائي", "en": "Developmental delay"}, "diagnosis_date": "2026-06-21", "provider": {"ar": "جهة صحية (افتراضية)", "en": "Healthcare provider (synthetic)"}, "clinical_note": null, "upcoming_transition": {"ar": "التدخل المبكر", "en": "Early intervention"}, "start_date": null, "facility": null, "consents": [{"recipient": "schs", "date": "2026-06-21"}], "narrative": {"ar": "طفل إماراتي عمره سنتان، لديه تأخر نمائي مشخّص سريرياً. الانتقال القادم: التدخل المبكر. أولويات الدعم: برنامج تدخل مبكر، خطة خدمات أسرية فردية، إعادة تقييم نمائي دوري.", "en": "Emirati child aged 2 years with clinically diagnosed developmental delay. Upcoming transition: Early intervention. Support priorities: early intervention programme, individualized family service plan, periodic developmental reassessment."}, "support_needs": [{"ar": "برنامج تدخل مبكر", "en": "Early intervention programme"}, {"ar": "خطة خدمات أسرية فردية", "en": "Individualized family service plan"}, {"ar": "إعادة تقييم نمائي دوري", "en": "Periodic developmental reassessment"}], "recommended_action": {"ar": "إحالة الطفل إلى خدمات التدخل المبكر في مدينة الشارقة للخدمات الإنسانية.", "en": "Refer the child to SCHS early intervention services."}, "generated_by": "rules"}, {"child_id": "CH005", "as_of": "2026-12-01", "dob": "2022-09-30", "age": {"ar": "4 سنوات", "en": "4 years"}, "nationality": {"ar": "إماراتي", "en": "Emirati"}, "residency": {"ar": "مدينة الشارقة", "en": "Sharjah City"}, "has_condition": false, "condition": {"ar": "لا توجد حالة محددة", "en": "No identified condition"}, "condition_short": {"ar": "لا توجد حالة محددة", "en": "No identified condition"}, "diagnosis_date": null, "provider": null, "clinical_note": null, "upcoming_transition": {"ar": "الحضانة", "en": "Nursery"}, "start_date": null, "facility": null, "consents": [], "narrative": {"ar": "طفل إماراتي عمره 4 سنوات، دون حالة محددة. الانتقال القادم: الحضانة. تستمر متابعة النمو الدورية.", "en": "Emirati child aged 4 years with no identified condition. Upcoming transition: Nursery. Routine developmental follow-up continues."}, "support_needs": [{"ar": "متابعة النمو الدورية", "en": "Routine developmental follow-up"}], "recommended_action": {"ar": "لا إجراء إضافي؛ تستمر متابعة النمو الدورية.", "en": "No additional action; routine developmental follow-up continues."}, "generated_by": "rules"}], "audit": [{"seq": 19, "date": "2023-06-15", "agent": "identity", "trigger": "birth.registered", "action": {"ar": "أنشأ ملف الطفل من بيانات الهوية", "en": "Created the child's profile from identity data"}, "child_id": "CH001", "recipient": null, "fields": ["child_id", "dob", "nationality", "residency"], "basis": "internal"}, {"seq": 20, "date": "2023-06-15", "agent": "profile", "trigger": "profile.changed", "action": {"ar": "أعدّ الملخص الأول لحالة الطفل", "en": "Prepared the child's first summary"}, "child_id": "CH001", "recipient": null, "fields": ["support_needs", "recommended_action", "upcoming_transition"], "basis": "internal"}, {"seq": 24, "date": "2026-03-04", "agent": "health", "trigger": "diagnosis.recorded", "action": {"ar": "تحقق من اعتماد التشخيص وأضافه إلى السجل الصحي", "en": "Verified the diagnosis is approved and added it to the health record"}, "child_id": "CH001", "recipient": null, "fields": ["condition", "diagnosis_date", "provider", "clinical_note"], "basis": "internal"}, {"seq": 25, "date": "2026-03-04", "agent": "profile", "trigger": "profile.changed", "action": {"ar": "حدّث ملخص حالة الطفل واحتياجاته", "en": "Updated the summary of the child's situation and needs"}, "child_id": "CH001", "recipient": null, "fields": ["support_needs", "recommended_action", "upcoming_transition"], "basis": "internal"}, {"seq": 26, "date": "2026-03-04", "agent": "transition", "trigger": "summary.updated", "action": {"ar": "أحال الطفل إلى مدينة الشارقة للخدمات الإنسانية (SCHS) مع احتياجاته ذات الصلة", "en": "Referred the child to Sharjah City for Humanitarian Services (SCHS) with the relevant needs"}, "child_id": "CH001", "recipient": "schs", "fields": ["child_id", "age", "nationality", "residency", "condition", "diagnosis_date", "support_needs", "recommended_action"], "basis": "consent"}, {"seq": 31, "date": "2026-11-10", "agent": "transition", "trigger": "nursery.registered", "action": {"ar": "سجّل انتقال الطفل القادم إلى الحضانة", "en": "Recorded the child's upcoming move to nursery"}, "child_id": "CH001", "recipient": null, "fields": ["upcoming_transition", "start_date"], "basis": "internal"}, {"seq": 32, "date": "2026-11-10", "agent": "profile", "trigger": "profile.changed", "action": {"ar": "حدّث الملخص بعد تسجيل المرحلة القادمة", "en": "Refreshed the summary after the next stage was registered"}, "child_id": "CH001", "recipient": null, "fields": ["support_needs", "recommended_action", "upcoming_transition"], "basis": "internal"}, {"seq": 33, "date": "2026-11-10", "agent": "transition", "trigger": "summary.updated", "action": {"ar": "أخطر حضانة افتراضية N-07 باحتياجات الطفل ذات الصلة", "en": "Notified Synthetic nursery N-07 of the child's relevant needs"}, "child_id": "CH001", "recipient": "nursery", "fields": ["child_id", "age", "condition", "support_needs", "recommended_action", "start_date"], "basis": "consent"}, {"seq": 34, "date": "2026-12-01", "agent": "forecasting", "trigger": "planning.annual_cycle", "action": {"ar": "احتسب توقعات سبتمبر 2027 من سجل فيه 605 من الملفات، دون بيانات تعريفية", "en": "Computed the September 2027 forecast from 605 profiles, without identifiers"}, "child_id": null, "recipient": null, "fields": ["aggregate_counts"], "basis": "aggregate"}, {"seq": 35, "date": "2026-12-01", "agent": "forecasting", "trigger": "planning.annual_cycle", "action": {"ar": "أرسل التوقعات المجمّعة إلى مدينة الشارقة للخدمات الإنسانية (SCHS)", "en": "Sent the aggregate forecast to Sharjah City for Humanitarian Services (SCHS)"}, "child_id": null, "recipient": "schs", "fields": ["aggregate_counts"], "basis": "aggregate"}, {"seq": 36, "date": "2026-12-01", "agent": "forecasting", "trigger": "planning.annual_cycle", "action": {"ar": "أرسل التوقعات المجمّعة إلى قطاع الحضانات", "en": "Sent the aggregate forecast to Nurseries sector"}, "child_id": null, "recipient": "nurseries_sector", "fields": ["aggregate_counts"], "basis": "aggregate"}, {"seq": 37, "date": "2026-12-01", "agent": "forecasting", "trigger": "planning.annual_cycle", "action": {"ar": "أرسل التوقعات المجمّعة إلى قطاع المدارس", "en": "Sent the aggregate forecast to Schools sector"}, "child_id": null, "recipient": "schools_sector", "fields": ["aggregate_counts"], "basis": "aggregate"}], "labels": {"parties": {"icp": {"ar": "ICP – بيانات الهوية", "en": "ICP – identity data"}, "health": {"ar": "الجهات الصحية", "en": "Healthcare providers"}, "nursery": {"ar": "الحضانة", "en": "Nursery"}, "school": {"ar": "المدرسة", "en": "School"}, "schs": {"ar": "مدينة الشارقة للخدمات الإنسانية (SCHS)", "en": "Sharjah City for Humanitarian Services (SCHS)"}, "social_services": {"ar": "الخدمات الاجتماعية", "en": "Social services"}, "guardian": {"ar": "ولي الأمر", "en": "Guardian"}, "nurseries_sector": {"ar": "قطاع الحضانات", "en": "Nurseries sector"}, "schools_sector": {"ar": "قطاع المدارس", "en": "Schools sector"}, "planning": {"ar": "دورة التخطيط السنوية", "en": "Annual planning cycle"}}, "fields": {"child_id": {"ar": "رقم الطفل", "en": "Child ID"}, "dob": {"ar": "تاريخ الميلاد", "en": "Date of birth"}, "age": {"ar": "العمر", "en": "Age"}, "nationality": {"ar": "الجنسية", "en": "Nationality"}, "residency": {"ar": "مكان الإقامة", "en": "Residency"}, "condition": {"ar": "الحالة", "en": "Condition"}, "diagnosis_date": {"ar": "تاريخ التشخيص", "en": "Diagnosis date"}, "provider": {"ar": "الجهة المشخِّصة", "en": "Diagnosing provider"}, "clinical_note": {"ar": "الملاحظات السريرية", "en": "Clinical notes"}, "support_needs": {"ar": "احتياجات الدعم", "en": "Support needs"}, "recommended_action": {"ar": "الإجراء الموصى به", "en": "Recommended action"}, "upcoming_transition": {"ar": "الانتقال القادم", "en": "Upcoming transition"}, "start_date": {"ar": "تاريخ بدء الدوام", "en": "Start date"}, "aggregate_counts": {"ar": "أعداد مجمّعة", "en": "Aggregate counts"}}, "basis": {"internal": {"ar": "تحديث داخلي للملف", "en": "Internal profile update"}, "consent": {"ar": "موافقة ولي الأمر", "en": "Guardian consent"}, "no_consent": {"ar": "لم تُشارك: لا توجد موافقة", "en": "Withheld: no consent on file"}, "aggregate": {"ar": "بيانات مجمّعة دون بيانات تعريفية", "en": "De-identified aggregate"}, "not_approved": {"ar": "لم تُعتمد: تشخيص غير مؤكد", "en": "Not accepted: diagnosis not approved"}}, "stages": {"early_intervention": {"ar": "التدخل المبكر", "en": "Early intervention"}, "nursery": {"ar": "الحضانة", "en": "Nursery"}, "school": {"ar": "المدرسة", "en": "School"}}, "nationalities": {"emirati": {"ar": "إماراتي", "en": "Emirati"}, "resident": {"ar": "مقيم", "en": "Resident"}}, "residencies": {"sharjah_city": {"ar": "مدينة الشارقة", "en": "Sharjah City"}, "khorfakkan": {"ar": "خورفكان", "en": "Khorfakkan"}, "kalba": {"ar": "كلباء", "en": "Kalba"}, "dhaid": {"ar": "الذيد", "en": "Al Dhaid"}}, "conditions": {"autism": {"ar": "التوحد", "en": "Autism"}, "speech_delay": {"ar": "تأخر النطق", "en": "Speech delay"}, "developmental_delay": {"ar": "تأخر نمائي", "en": "Developmental delay"}, "hearing_impairment": {"ar": "ضعف السمع", "en": "Hearing impairment"}}, "individual_fields": ["child_id", "dob", "age", "nationality", "residency", "condition", "diagnosis_date", "provider", "clinical_note", "support_needs", "recommended_action", "start_date"]}}</script>
+<script>
+"use strict";
+const UI = {
+  brand: { ar: "إشراقة", en: "Ishraqa" },
+  pageTitle: { ar: "إشراقة · طفل الشارقة 360", en: "Ishraqa · Sharjah Child 360" },
+  tagline: { ar: "طفل الشارقة 360 · منظومة الرعاية الاستباقية للطفل", en: "Sharjah Child 360 · proactive child care" },
+  promise: { ar: "مع كل مولودٍ في الشارقة إشراقة، نرعاها من أول يوم", en: "Every child born in Sharjah is a new dawn, cared for from day one" },
+  storyTitle: { ar: "لماذا «إشراقة»؟", en: "Why “Ishraqa”?" },
+  storyText: { ar: "في اسم الشارقة معنى الشروق، وكل طفل يولد فيها إشراقة جديدة. اسم وهوية مستلهمان من عناية صاحب السمو حاكم الشارقة بأطفال الإمارة، والشارقة مدينة صديقة للطفل باعتراف اليونيسف.",
+               en: "Sharjah's name carries the meaning of sunrise, and ishraqa is the Arabic for a new dawn: every child born here is one. The name and identity are inspired by the care His Highness the Ruler of Sharjah gives the emirate's children; UNICEF recognises Sharjah as a Child Friendly City." },
+  keyDot: { ar: "النقطة", en: "The dot" }, keyDotText: { ar: "الطفل في المركز", en: "The child, at the centre" },
+  keyArc: { ar: "القوس", en: "The arc" }, keyArcText: { ar: "كفّ الشارقة التي تحتضنه، وبسمة الإمارة الباسمة", en: "Sharjah's hand holding the child, and the smile of the Smiling Emirate" },
+  keyRays: { ar: "الأشعة الخمسة", en: "The five rays" }, keyRaysText: { ar: "الوكلاء الخمسة الذين يرافقون رحلته", en: "The five agents that follow the journey" },
+  identityNote: { ar: "«إشراقة» اسم وهوية مقترحان لهذا النموذج الأولي، وليست منصة حكومية رسمية.", en: "“Ishraqa” is a proposed name and identity for this prototype. It is not an official government platform." },
+  synthetic: { ar: "بيانات افتراضية", en: "Synthetic data" },
+  navJourney: { ar: "الرحلة", en: "Journey" }, navForecast: { ar: "التوقعات", en: "Forecast" },
+  navChildren: { ar: "الأطفال", en: "Children" }, navAgents: { ar: "الوكلاء", en: "Agents" },
+  navFlow: { ar: "تدفق البيانات", en: "Data flow" }, navAudit: { ar: "سجل التدقيق", en: "Audit trail" },
+  h1: { ar: "رحلة الطفل {id} من تسجيل الولادة إلى توقعات {month}", en: "Child {id}, from birth registration to the {month} forecast" },
+  lead: { ar: "خمسة وكلاء يتابعون الطفل منذ تسجيل ولادته، ويهيئون الحضانة قبل وصوله، ويشاركون كل جهة ما تحتاجه فقط.",
+          en: "Five agents follow the child from birth registration, prepare the nursery before the child arrives, and share with each entity only what it needs." },
+  journeyTitle: { ar: "الرحلة في أربع خطوات", en: "The journey in four steps" },
+  journeySub: { ar: "اختر خطوة لعرض حالة المنظومة عندها", en: "Select a step to see the system at that moment" },
+  play: { ar: "تشغيل الرحلة من البداية", en: "Play the journey from the start" },
+  stop: { ar: "إيقاف", en: "Stop" },
+  prev: { ar: "السابق", en: "Previous" }, next: { ar: "التالي", en: "Next" },
+  where: { ar: "الخطوة {n} من {total}", en: "Step {n} of {total}" },
+  whatHappened: { ar: "ما فعلته المنظومة", en: "What the system did" },
+  trigger: { ar: "المحفّز", en: "Trigger" }, source: { ar: "المصدر", en: "Source" },
+  autoAction: { ar: "الإجراء الآلي", en: "Automated action" },
+  data: { ar: "البيانات", en: "Data" },
+  sent: { ar: "ما أُرسل إلى الجهات", en: "What was sent out" },
+  nothingSent: { ar: "لم يُرسل شيء في هذه الخطوة؛ التحديث داخل الملف فقط.", en: "Nothing was sent at this step; the update stayed inside the profile." },
+  to: { ar: "إلى", en: "To" }, shared: { ar: "ما شُورك", en: "Shared" }, withheld: { ar: "ما حُجب", en: "Withheld" },
+  profileAfter: { ar: "ملف الطفل بعد هذه الخطوة", en: "The child's profile after this step" },
+  summary: { ar: "ملخص الحالة", en: "Summary" }, needs: { ar: "احتياجات الدعم", en: "Support needs" },
+  action: { ar: "الإجراء الموصى به", en: "Recommended action" },
+  byRules: { ar: "صياغة الملخص: قواعد المنظومة", en: "Summary drafted by the system rules" },
+  byAi: { ar: "صياغة الملخص: Claude", en: "Summary drafted by Claude" },
+  aiBtn: { ar: "صياغة الملخص بالذكاء الاصطناعي", en: "Draft the summary with AI" },
+  aiBusy: { ar: "جارٍ الصياغة…", en: "Drafting…" },
+  aiNote: { ar: "تُرسل حقائق غير معرِّفة فقط: العمر والحالة والانتقال القادم.", en: "Only de-identified facts are sent: age, condition and upcoming transition." },
+  aiFail: { ar: "تعذّرت الصياغة الآن، وبقي ملخص القواعد كما هو.", en: "Drafting is unavailable right now; the rules summary is unchanged." },
+  aiRevert: { ar: "عرض صياغة القواعد", en: "Show the rules summary" },
+  forecastTitle: { ar: "توقعات الطلب السنوية لمدينة الشارقة للخدمات الإنسانية", en: "Annual demand forecast for SCHS" },
+  forecastSub: { ar: "توقعات افتراضية للتوضيح، {month}", en: "Illustrative synthetic forecast, {month}" },
+  bigCaption: { ar: "الأطفال المتوقع احتياجهم للخدمات", en: "Children expected to need services" },
+  emirati: { ar: "أطفال إماراتيون", en: "Emirati children" }, resident: { ar: "أطفال مقيمون", en: "Resident children" },
+  emShort: { ar: "إماراتي", en: "Emirati" }, reShort: { ar: "مقيم", en: "Resident" },
+  byCondition: { ar: "حسب الحالة والجنسية", en: "By condition and nationality" },
+  byStage: { ar: "حسب المرحلة في {month}", en: "By stage in {month}" },
+  axis: { ar: "عدد الأطفال", en: "Number of children" },
+  total: { ar: "المجموع", en: "Total" }, stage: { ar: "المرحلة", en: "Stage" },
+  forecastNote: { ar: "أعداد مجمّعة دون بيانات تعريفية، محسوبة من {size} ملفاً افتراضياً. تُحجب أي خلية أقل من {n}.",
+                  en: "Aggregate counts with no identifying data, computed from {size} synthetic profiles. Any cell below {n} is suppressed." },
+  method: { ar: "طريقة الحساب", en: "Method" },
+  forecastPending: { ar: "تصدر التوقعات في الخطوة 4، عند دورة التخطيط السنوية.", en: "The forecast is issued at step 4, in the annual planning cycle." },
+  childrenTitle: { ar: "الأطفال الخمسة في البيانات الافتراضية", en: "The five children in the synthetic data" },
+  childrenSub: { ar: "اختر طفلاً لعرض ملخصه", en: "Select a child to see the summary" },
+  colId: { ar: "رقم الطفل", en: "Child ID" }, colAge: { ar: "العمر", en: "Age" },
+  colNationality: { ar: "الجنسية", en: "Nationality" }, colCondition: { ar: "الحالة", en: "Condition" },
+  colNext: { ar: "المرحلة القادمة", en: "Next stage" }, residency: { ar: "مكان الإقامة", en: "Residency" },
+  asOf: { ar: "حتى {date}", en: "As of {date}" },
+  agentsTitle: { ar: "الوكلاء الخمسة", en: "The five agents" },
+  agentsSub: { ar: "كل وكيل يستمع إلى أحداث محددة ويسلّم العمل لمن بعده", en: "Each agent listens for specific events and hands work on" },
+  colAgent: { ar: "الوكيل", en: "Agent" }, colFunction: { ar: "الوظيفة", en: "Function" },
+  colListens: { ar: "يستمع إلى", en: "Listens to" }, colCount: { ar: "إجراءاته في الرحلة", en: "Actions in this journey" },
+  triggersTitle: { ar: "المحفّزات والإجراءات الآلية", en: "Triggers and automated actions" },
+  colInJourney: { ar: "في الرحلة", en: "In this journey" },
+  stepN: { ar: "الخطوة {n}", en: "Step {n}" }, notInJourney: { ar: "خارج هذه الرحلة", en: "Not in this journey" },
+  flowTitle: { ar: "تدفق البيانات", en: "Data flow" },
+  flowSub: { ar: "من مصادر البيانات إلى الملف الموحد ثم إلى الجهات", en: "From the data sources to the unified profile, then to the entities" },
+  coreSub: { ar: "ملف موحد للطفل وملخص متجدد", en: "Unified child profile and rolling summary" },
+  coreNote: { ar: "تحديث مستمر طوال رحلة الطفل", en: "Updated throughout the child's journey" },
+  flowLegend: { ar: "الخط المتقطع: تكامل مقترح خارج نطاق هذا النموذج الأولي.", en: "Dashed: proposed integration, outside this prototype." },
+  auditTitle: { ar: "سجل التدقيق", en: "Audit trail" },
+  auditSub: { ar: "كل إجراء، والبيانات التي استخدمها، والأساس الذي استند إليه", en: "Every action, the data it used and the basis it relied on" },
+  colDate: { ar: "التاريخ", en: "Date" }, colAction: { ar: "الإجراء", en: "Action" },
+  colRecipient: { ar: "المستلم", en: "Recipient" }, colBasis: { ar: "الأساس", en: "Basis" },
+  consoleTitle: { ar: "جرّب محفّزاً", en: "Try a trigger" },
+  consoleSub: { ar: "يعمل مع الخادم المحلي، وينطلق من نهاية الرحلة", en: "Runs against the local server, starting where the journey ended" },
+  child: { ar: "الطفل", en: "Child" }, status: { ar: "حالة التشخيص", en: "Diagnosis status" },
+  approved: { ar: "معتمد", en: "Approved" }, suspected: { ar: "غير مؤكد", en: "Suspected" },
+  consent: { ar: "تسجيل موافقة ولي الأمر مع هذا الحدث", en: "Record guardian consent with this event" },
+  send: { ar: "أرسل المحفّز", en: "Send trigger" },
+  bootLoading: { ar: "جارٍ تحميل الرحلة…", en: "Loading the journey…" },
+  bootFail: { ar: "لم تُحمَّل بيانات الرحلة. شغّل الأمر python -m child360 serve ثم افتح الصفحة من الخادم، أو افتح الملف docs/demo.html.",
+              en: "The journey data did not load. Run python -m child360 serve and open the page from the server, or open docs/demo.html." },
+  engine: { ar: "المحرك: {engine}. صياغة الملخصات: {by}.", en: "Engine: {engine}. Summaries drafted by: {by}." },
+  rules: { ar: "قواعد المنظومة", en: "system rules" },
+};
+const EVENTS = {
+  "birth.registered": { ar: "ولادة جديدة", en: "New birth" },
+  "identity.updated": { ar: "تحديث بيانات الهوية", en: "Identity update" },
+  "diagnosis.recorded": { ar: "تشخيص طبي جديد", en: "New medical diagnosis" },
+  "nursery.registered": { ar: "تسجيل في الحضانة", en: "Nursery registration" },
+  "school.registered": { ar: "تسجيل في المدرسة", en: "School registration" },
+  "planning.annual_cycle": { ar: "دورة التخطيط السنوية", en: "Annual planning cycle" },
+  "profile.changed": { ar: "تغيّر في الملف", en: "Profile changed" },
+  "summary.updated": { ar: "تحديث الملخص", en: "Summary updated" },
+};
+const FLOW = {
+  in: [
+    { name: { ar: "ICP – بيانات هوية الطفل", en: "ICP – child identity data" },
+      sub: { ar: "رقم الطفل، تاريخ الميلاد، الجنسية، الإقامة", en: "Child ID, date of birth, nationality, residency" },
+      edge: { ar: "هوية الطفل", en: "Child identity" } },
+    { name: { ar: "البيانات الصحية", en: "Healthcare data" }, edge: { ar: "تشخيصات معتمدة", en: "Approved diagnoses" } },
+    { name: { ar: "البيانات التعليمية", en: "Education data" }, edge: { ar: "تسجيل الحضانة والمدرسة", en: "Nursery and school registration" } },
+    { name: { ar: "بيانات الخدمات الاجتماعية", en: "Social services data" }, edge: { ar: "سجل الخدمات", en: "Service records" }, proposed: true },
+  ],
+  out: [
+    { name: { ar: "الحضانات", en: "Nurseries" }, edge: { ar: "احتياجات ذات صلة، بموافقة", en: "Relevant needs, with consent" } },
+    { name: { ar: "المدارس", en: "Schools" }, edge: { ar: "ملخص الاحتياجات التعليمية", en: "Educational needs summary" } },
+    { name: { ar: "مدينة الشارقة للخدمات الإنسانية", en: "SCHS" }, edge: { ar: "إحالات وتوقعات مجمّعة", en: "Referrals and aggregate forecasts" } },
+    { name: { ar: "الخدمات الاجتماعية", en: "Social services" }, edge: { ar: "إحالات", en: "Referrals" }, proposed: true },
+  ],
+};
+const MONTHS = {
+  ar: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+};
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+const state = { lang: "ar", step: 4, childId: "CH003", timer: null, ai: {}, aiBusy: null, aiError: null, live: false, consoleResult: null, consoleError: null };
+let S = null;        // the scenario snapshot
+let sample = null;   // "ask Claude" capability, when the host provides it
+
+/* ---------- helpers ---------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat(Infinity)) {
+    if (kid == null || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const L = (o) => (o == null ? "" : typeof o === "string" ? o : o[state.lang] ?? o.en ?? "");
+const t = (key, vars) => {
+  let s = UI[key][state.lang];
+  for (const [k, v] of Object.entries(vars || {})) s = s.replace("{" + k + "}", v);
+  return s;
+};
+const parts = (iso) => iso.split("-").map(Number);
+const fmtDate = (iso) => { const [y, m, d] = parts(iso); return d + " " + MONTHS[state.lang][m - 1] + " " + y; };
+const fmtMonth = (iso) => { const [y, m] = parts(iso); return MONTHS[state.lang][m - 1] + " " + y; };
+const cell = (v, min) => (v == null ? "<" + min : String(v));
+function mark(size, id = "mk-mini") {
+  const svg = document.createElementNS(SVG_NS, "svg"), use = document.createElementNS(SVG_NS, "use");
+  svg.setAttribute("class", "mk"); svg.setAttribute("width", size); svg.setAttribute("height", size); svg.setAttribute("aria-hidden", "true");
+  use.setAttribute("href", "#" + id); svg.append(use);
+  return svg;
+}
+const agentName = (key) => L((S.agents.find((a) => a.key === key) || {}).label);
+const basisPill = (key) => h("span", { class: "basis b-" + key }, L(S.labels.basis[key]));
+const fieldNames = (keys) => keys.map((k) => L(S.labels.fields[k])).join(state.lang === "ar" ? "، " : ", ");
+
+/* ---------- journey ---------- */
+function renderSteps() {
+  $("#steps").replaceChildren(...S.steps.map((st) => {
+    const cls = st.index === state.step ? "is-current" : st.index < state.step ? "is-done" : "is-ahead";
+    return h("li", { class: cls },
+      h("button", { type: "button", "aria-current": st.index === state.step ? "step" : null,
+                    onclick: () => { stopPlay(); setStep(st.index); } },
+        h("span", { class: "n" }, String(st.index).padStart(2, "0")),
+        h("span", { class: "ttl" }, L(st.title)),
+        h("span", { class: "dt" }, fmtDate(st.date)),
+        h("span", { class: "trg" }, L(st.trigger.label))));
+  }));
+  $("#play").textContent = state.timer ? t("stop") : t("play");
+  $("#prev").disabled = state.step <= 1;
+  $("#next").disabled = state.step >= S.steps.length;
+  $("#where").textContent = t("where", { n: state.step, total: S.steps.length });
+}
+
+function actionItem(a) {
+  return h("li", {}, mark(18), h("div", {},
+    h("b", {}, agentName(a.agent)), " ", L(a.action),
+    h("div", { class: "meta" },
+      a.fields.length ? h("span", {}, t("data") + ": " + fieldNames(a.fields)) : null,
+      basisPill(a.basis))));
+}
+
+function noteCard(n) {
+  return h("article", { class: "note" },
+    h("header", {},
+      h("span", {}, t("to") + ": ", h("b", {}, L(n.facility || S.labels.parties[n.recipient])), " · ", fmtDate(n.date)),
+      basisPill(n.basis)),
+    h("h4", {}, L(n.subject)),
+    h("p", {}, L(n.body)),
+    n.shared.length ? [h("p", { class: "lbl" }, t("shared")),
+      h("dl", { class: "sent" }, n.shared.map((s) => [h("dt", {}, L(S.labels.fields[s.field])), h("dd", {}, L(s.value))]))] : null,
+    n.withheld.length ? [h("p", { class: "lbl" }, t("withheld")),
+      h("div", { class: "chips" }, n.withheld.map((f) => h("span", { class: "chip" }, L(S.labels.fields[f]))))] : null);
+}
+
+function stepBlock(step) {
+  return {
+    trigger: [
+      h("p", { class: "trigline" }, h("b", {}, t("trigger") + ": " + L(step.trigger.label)), " · ",
+        t("source") + ": " + L(S.labels.parties[step.trigger.source]), " · ", fmtDate(step.date)),
+      h("p", { class: "auto" }, t("autoAction") + ": " + L(step.trigger.action)),
+    ],
+    actions: step.actions.map(actionItem),
+    notes: step.notifications.length ? step.notifications.map(noteCard) : [h("p", { class: "empty" }, t("nothingSent"))],
+  };
+}
+
+function renderDetail() {
+  const step = S.steps[state.step - 1];
+  const block = stepBlock(step);
+  $("#trigger").replaceChildren(...block.trigger);
+  $("#actions").replaceChildren(...block.actions);
+  $("#notes").replaceChildren(...block.notes);
+  $("#profile").replaceChildren(profileCard(step.profile));
+}
+
+/* ---------- child profile card ---------- */
+function profileCard(card) {
+  const key = card.child_id + "@" + card.as_of;
+  const draft = state.ai[key];
+  const viaModel = card.generated_by && card.generated_by !== "rules";
+  const needs = draft ? draft.needs : card.support_needs;
+  const rows = [
+    [t("colAge"), L(card.age)], [t("colNationality"), L(card.nationality)], [t("residency"), L(card.residency)],
+    [t("colCondition"), L(card.condition)], [t("colNext"), L(card.upcoming_transition)],
+  ];
+  const by = h("div", { class: "by" }, h("span", {}, draft || viaModel ? t("byAi") : t("byRules")));
+  if (draft) {
+    by.append(h("button", { type: "button", class: "btn", onclick: () => { delete state.ai[key]; renderAll(); } }, t("aiRevert")));
+  } else if (sample && !viaModel) {
+    const busy = state.aiBusy === key;
+    by.append(h("button", { type: "button", class: "btn", disabled: busy, title: t("aiNote"),
+                            onclick: () => draftWithAi(card, key) }, busy ? t("aiBusy") : t("aiBtn")));
+    by.append(h("span", {}, state.aiError === key ? t("aiFail") : t("aiNote")));
+  }
+  return h("div", { class: "card" },
+    h("div", { class: "id num" }, card.child_id),
+    h("div", { class: "by", style: "margin-top:0" }, t("asOf", { date: fmtDate(card.as_of) })),
+    h("dl", { class: "kv" }, rows.map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])),
+    h("h4", {}, t("summary")), h("p", {}, L(draft ? draft.narrative : card.narrative)),
+    h("h4", {}, t("needs")), h("ul", { class: "needs" }, needs.map((n) => h("li", {}, mark(14), h("span", {}, L(n))))),
+    h("h4", {}, t("action")), h("p", { class: "do" }, L(card.recommended_action)),
+    by);
+}
+
+async function draftWithAi(card, key) {
+  if (!sample || state.aiBusy) return;
+  state.aiBusy = key; state.aiError = null; renderAll();
+  const facts = {
+    age: card.age.en,
+    approved_conditions: card.has_condition ? card.condition_short.en : "none identified",
+    upcoming_transition: card.upcoming_transition.en,
+    transition_start: card.start_date,
+    baseline_support_needs: card.support_needs.map((n) => n.en),
+    clinician_note: card.clinical_note ? card.clinical_note.en : null,
+  };
+  const prompt = [
+    "You draft the summary section of a child's profile in Ishraqa (Sharjah Child 360), a proposed system that helps nurseries, schools and Sharjah City for Humanitarian Services prepare for a child before the child arrives. The reader is a coordinator or teacher who will act on it, so it has to be accurate, plain and short.",
+    "Write from the de-identified facts below only. Do not add diagnoses, prognoses, severity judgements or clinical advice the facts do not contain. Where the clinician's note points to a practical accommodation, you may turn it into a support need.",
+    'Reply with JSON only, in this shape: {"narrative_ar": string, "narrative_en": string, "support_needs": [{"ar": string, "en": string}]}. The narrative is two or three sentences in Modern Standard Arabic with Western digits, and the same in English. Give up to five support needs, ordered by what the receiving setting should prepare first.',
+    "Facts:\n" + JSON.stringify(facts, null, 2),
+  ].join("\n\n");
+  try {
+    let out;
+    if (typeof sample.json === "function") out = await sample.json(prompt);
+    else {
+      const reply = await sample(prompt);
+      out = JSON.parse(reply.text.slice(reply.text.indexOf("{"), reply.text.lastIndexOf("}") + 1));
+    }
+    if (!out || typeof out.narrative_ar !== "string" || typeof out.narrative_en !== "string" || !Array.isArray(out.support_needs)) {
+      throw new Error("unexpected reply");
+    }
+    const needs = out.support_needs.filter((n) => n && typeof n.ar === "string" && typeof n.en === "string")
+      .slice(0, 5).map((n) => ({ ar: n.ar, en: n.en }));
+    state.ai[key] = { narrative: { ar: out.narrative_ar, en: out.narrative_en }, needs: needs.length ? needs : card.support_needs };
+  } catch (err) {
+    if (err && err.code === "not_granted") sample = null; else state.aiError = key;
+  }
+  state.aiBusy = null; renderAll();
+}
+
+/* ---------- forecast ---------- */
+function forecastView(f) {
+  const month = fmtMonth(f.target_date), min = f.min_cell;
+  const peak = Math.max(...f.by_condition.map((r) => r.total || 0));
+  const top = Math.max(80, Math.ceil((peak * 1.15) / 20) * 20);
+  const ticks = []; for (let v = 0; v <= top; v += 20) ticks.push(v);
+  const tip = h("div", { class: "tip", hidden: true });
+  const show = (ev, text) => {
+    const box = ev.currentTarget.closest(".chart").getBoundingClientRect(), seg = ev.currentTarget.getBoundingClientRect();
+    tip.textContent = text; tip.hidden = false;
+    tip.style.left = seg.left + seg.width / 2 - box.left + "px"; tip.style.top = seg.top - box.top + "px";
+  };
+  const hide = () => { tip.hidden = true; };
+  const seg = (row, key, name) => {
+    if (!row[key]) return null;
+    const text = L(row.label) + " · " + name + ": " + row[key];
+    return h("span", { class: "seg " + (key === "emirati" ? "em" : "re"), style: "width:" + (row[key] / top) * 100 + "%",
+                       tabindex: "0", role: "img", "aria-label": text,
+                       onpointerenter: (e) => show(e, text), onpointerleave: hide, onfocus: (e) => show(e, text), onblur: hide });
+  };
+  const chart = h("div", { class: "chart" },
+    h("div", { class: "legend" },
+      h("span", {}, h("i", { class: "sw em" }), t("emShort")), h("span", {}, h("i", { class: "sw re" }), t("reShort"))),
+    f.by_condition.map((row) => h("div", { class: "row" },
+      h("div", { class: "cat" }, L(row.label)),
+      h("div", { class: "track", style: "background-size:" + 100 / (ticks.length - 1) + "% 100%" },
+        h("div", { class: "bar" }, seg(row, "emirati", t("emShort")), seg(row, "resident", t("reShort")),
+          h("span", { class: "val num" }, cell(row.total, min)))))),
+    h("div", { class: "axis num" }, ticks.map((v) => h("span", { style: "inset-inline-start:" + (v / top) * 100 + "%" }, v))),
+    h("div", { class: "axis-title" }, t("axis")),
+    tip);
+  const table = h("table", { class: "compact" },
+    h("thead", {}, h("tr", {}, h("th", {}, t("colCondition")), h("th", { class: "n" }, t("emShort")),
+      h("th", { class: "n" }, t("reShort")), h("th", { class: "n" }, t("total")))),
+    h("tbody", {}, f.by_condition.map((r) => h("tr", {}, h("td", {}, L(r.label)), h("td", { class: "n" }, cell(r.emirati, min)),
+      h("td", { class: "n" }, cell(r.resident, min)), h("td", { class: "n" }, cell(r.total, min))))),
+    h("tfoot", {}, h("tr", {}, h("td", {}, t("total")), h("td", { class: "n" }, cell(f.by_nationality.emirati, min)),
+      h("td", { class: "n" }, cell(f.by_nationality.resident, min)), h("td", { class: "n" }, f.total))));
+  const stages = h("table", { class: "compact" },
+    h("thead", {}, h("tr", {}, h("th", {}, t("byStage", { month })), h("th", { class: "n" }, t("total")))),
+    h("tbody", {}, f.by_stage.map((r) => h("tr", {}, h("td", {}, L(r.label)), h("td", { class: "n" }, cell(r.total, min))))));
+  return h("div", {},
+    h("div", { class: "fc" },
+      h("div", {},
+        h("div", { class: "big num" }, f.total), h("p", {}, t("bigCaption")),
+        h("div", { class: "pair" },
+          h("div", {}, h("div", { class: "v num" }, cell(f.by_nationality.emirati, min)), h("div", { class: "k" }, h("i", { class: "sw em" }), t("emirati"))),
+          h("div", {}, h("div", { class: "v num" }, cell(f.by_nationality.resident, min)), h("div", { class: "k" }, h("i", { class: "sw re" }), t("resident")))),
+        stages),
+      h("div", {}, h("h3", {}, t("byCondition")), chart, table)),
+    h("p", { class: "fine" }, t("forecastNote", { size: f.registry_size, n: min }) + " " + t("method") + ": " + L(f.method)));
+}
+
+function renderForecast() {
+  const f = S.steps[S.steps.length - 1].forecast;
+  $("#forecast-sub").textContent = t("forecastSub", { month: fmtMonth(S.meta.target_date) });
+  $("#forecast-body").replaceChildren(
+    state.step >= S.steps.length && f ? forecastView(f) : h("p", { class: "pending" }, t("forecastPending")));
+}
+
+/* ---------- children, agents, flow, audit ---------- */
+function renderChildren() {
+  if (!S.children.some((c) => c.child_id === state.childId)) state.childId = S.children[0].child_id;
+  const pick = (id) => { state.childId = id; renderChildren(); };
+  $("#children-table").replaceChildren(
+    h("thead", {}, h("tr", {}, ["colId", "colAge", "colNationality", "colCondition", "colNext"].map((k) => h("th", {}, t(k))))),
+    h("tbody", {}, S.children.map((c) => h("tr", { class: "pick", "aria-selected": String(c.child_id === state.childId), onclick: () => pick(c.child_id) },
+      h("td", {}, h("button", { type: "button", class: "num" }, c.child_id)),
+      h("td", {}, L(c.age)), h("td", {}, L(c.nationality)), h("td", {}, L(c.condition_short)), h("td", {}, L(c.upcoming_transition))))));
+  $("#child-detail").replaceChildren(profileCard(S.children.find((c) => c.child_id === state.childId)));
+}
+
+function renderAgents() {
+  $("#agents-table").replaceChildren(
+    h("thead", {}, h("tr", {}, h("th", {}, t("colAgent")), h("th", {}, t("colFunction")), h("th", {}, t("colListens")), h("th", { class: "n" }, t("colCount")))),
+    h("tbody", {}, S.agents.map((a) => h("tr", {},
+      h("td", {}, h("b", {}, L(a.label))), h("td", {}, L(a.function)),
+      h("td", {}, a.subscriptions.map((e) => [h("span", { class: "ev" }, L(EVENTS[e] || e)), " "])),
+      h("td", { class: "n" }, a.actions)))));
+  $("#triggers-table").replaceChildren(
+    h("thead", {}, h("tr", {}, h("th", {}, t("trigger")), h("th", {}, t("autoAction")), h("th", {}, t("colInJourney")))),
+    h("tbody", {}, S.triggers.map((tr) => {
+      const step = S.steps.find((s) => s.trigger.type === tr.type);
+      return h("tr", {}, h("td", {}, h("b", {}, L(tr.label))), h("td", {}, L(tr.action)),
+        h("td", {}, step ? t("stepN", { n: step.index }) : t("notInJourney")));
+    })));
+}
+
+function renderFlow() {
+  const node = (item) => h("div", { class: "node" }, L(item.name), item.sub ? h("small", {}, L(item.sub)) : null);
+  const edge = (item) => h("div", { class: "edge" }, L(item.edge), h("i", {}));
+  const row = (item, incoming) => h("div", { class: "flow-row" + (item.proposed ? " proposed" : "") },
+    incoming ? [node(item), edge(item)] : [edge(item), node(item)]);
+  $("#flow-body").replaceChildren(
+    h("div", { class: "flow-col in" }, FLOW.in.map((i) => row(i, true))),
+    h("div", { class: "core" }, mark(44, "mk-full"), h("b", {}, t("brand")), h("p", {}, t("coreSub")), h("p", { class: "empty" }, t("coreNote")),
+      h("ul", {}, S.agents.map((a) => h("li", {}, L(a.label))))),
+    h("div", { class: "flow-col out" }, FLOW.out.map((i) => row(i, false))));
+}
+
+function auditTable(entries) {
+  return [
+    h("thead", {}, h("tr", {}, h("th", { class: "n" }, "#"), h("th", {}, t("colDate")), h("th", {}, t("colAgent")), h("th", {}, t("colAction")),
+      h("th", {}, t("child")), h("th", {}, t("colRecipient")), h("th", {}, t("data")), h("th", {}, t("colBasis")))),
+    h("tbody", {}, entries.map((a, i) => h("tr", {},
+      h("td", { class: "n" }, i + 1), h("td", { style: "white-space:nowrap" }, fmtDate(a.date)),
+      h("td", { style: "white-space:nowrap" }, agentName(a.agent)), h("td", { style: "min-width:230px" }, L(a.action)),
+      h("td", { class: "num" }, a.child_id || "—"), h("td", {}, a.recipient ? L(S.labels.parties[a.recipient]) : "—"),
+      h("td", {}, a.fields.length ? fieldNames(a.fields) : "—"), h("td", {}, basisPill(a.basis))))),
+  ];
+}
+function renderAudit() {
+  const shown = S.steps.slice(0, state.step).flatMap((s) => s.actions);
+  $("#audit-table").replaceChildren(...auditTable(shown));
+}
+
+/* ---------- console (live server only) ---------- */
+function renderConsole() {
+  const el = $("#console");
+  el.hidden = !state.live;
+  if (!state.live) return;
+  const keep = (id) => $(id).value;
+  const fill = (id, options) => { const old = keep(id); $(id).replaceChildren(...options.map(([v, text]) => h("option", { value: v }, text))); if (options.some(([v]) => v === old)) $(id).value = old; };
+  fill("#c-type", S.triggers.map((tr) => [tr.type, L(tr.label)]));
+  fill("#c-child", S.children.map((c) => [c.child_id, c.child_id + " · " + L(c.condition_short)]));
+  fill("#c-cond", Object.entries(S.labels.conditions).map(([k, v]) => [k, L(v)]));
+  fill("#c-status", [["approved", t("approved")], ["suspected", t("suspected")]]);
+  const type = keep("#c-type");
+  $("#c-child-wrap").hidden = type === "birth.registered" || type === "planning.annual_cycle";
+  $("#c-cond-wrap").hidden = $("#c-status-wrap").hidden = type !== "diagnosis.recorded";
+  $("#c-consent-wrap").hidden = type === "birth.registered" || type === "planning.annual_cycle";
+  const out = [];
+  if (state.consoleError) out.push(h("p", { class: "error" }, state.consoleError));
+  if (state.consoleResult) {
+    const block = stepBlock(state.consoleResult.step);
+    out.push(h("div", { class: "split" },
+      h("div", {}, block.trigger, h("ul", { class: "acts" }, block.actions)),
+      h("div", { class: "notes" }, block.notes)));
+    if (state.consoleResult.forecast) out.push(forecastView(state.consoleResult.forecast));
+  }
+  $("#console-out").replaceChildren(...out);
+}
+async function sendTrigger(ev) {
+  ev.preventDefault();
+  const body = { type: $("#c-type").value, child_id: $("#c-child").value, condition: $("#c-cond").value,
+                 status: $("#c-status").value, guardian_consent: $("#c-consent").checked };
+  state.consoleError = null;
+  try {
+    const res = await fetch("api/trigger", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    state.consoleResult = data; S.children = data.children;
+  } catch (err) { state.consoleError = String(err.message || err); state.consoleResult = null; }
+  renderAll();
+}
+
+/* ---------- wiring ---------- */
+function renderAll() {
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+  document.title = UI.pageTitle[state.lang];
+  $("#lang-ar").setAttribute("aria-pressed", String(state.lang === "ar"));
+  $("#lang-en").setAttribute("aria-pressed", String(state.lang === "en"));
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
+  if (!S) { $("#h1").textContent = UI.pageTitle[state.lang]; return; }
+  $("#h1").textContent = t("h1", { id: S.meta.scenario_child, month: fmtMonth(S.meta.target_date) });
+  $("#disclaimer").textContent = L(S.meta.disclaimer);
+  $("#engine").textContent = t("engine", { engine: S.meta.engine, by: S.meta.summarizer === "rules" ? t("rules") : S.meta.summarizer });
+  renderSteps(); renderDetail(); renderForecast(); renderChildren(); renderAgents(); renderFlow(); renderAudit(); renderConsole();
+}
+function setStep(n) { state.step = Math.min(Math.max(n, 1), S.steps.length); renderAll(); }
+function stopPlay() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
+function togglePlay() {
+  if (state.timer) { stopPlay(); renderAll(); return; }
+  setStep(1);
+  state.timer = setInterval(() => {
+    if (state.step >= S.steps.length) { stopPlay(); renderAll(); } else setStep(state.step + 1);
+  }, 2600);
+  renderAll();
+}
+
+$("#lang-ar").addEventListener("click", () => { state.lang = "ar"; renderAll(); });
+$("#lang-en").addEventListener("click", () => { state.lang = "en"; renderAll(); });
+$("#play").addEventListener("click", togglePlay);
+$("#prev").addEventListener("click", () => { stopPlay(); setStep(state.step - 1); });
+$("#next").addEventListener("click", () => { stopPlay(); setStep(state.step + 1); });
+$("#c-type").addEventListener("change", renderConsole);
+$("#console-form").addEventListener("submit", sendTrigger);
+for (const a of document.querySelectorAll("nav.jump a")) {
+  a.addEventListener("click", (ev) => { ev.preventDefault(); const target = $(a.getAttribute("href")); if (target) target.scrollIntoView(); });
+}
+
+async function boot() {
+  $("#boot").textContent = t("bootLoading");
+  renderAll();
+  try {
+    S = JSON.parse($("#snapshot").textContent);
+    if (!S) {
+      const res = await fetch("api/scenario");
+      if (!res.ok) throw new Error(res.statusText);
+      S = await res.json();
+      state.live = true;
+    }
+  } catch (err) {
+    $("#boot").textContent = t("bootFail");
+    return;
+  }
+  $("#boot").hidden = true; $("#app").hidden = false;
+  renderAll();
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("sample").then((fn) => { if (fn) { sample = fn; renderAll(); } }).catch(() => {});
+  }
+}
+boot();
+</script>
+</body>
+</html>

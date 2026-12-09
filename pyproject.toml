@@ -1,0 +1,18 @@
+[project]
+name = "child360"
+version = "0.1.0"
+description = "Ishraqa (Sharjah Child 360): a proactive child-care prototype run by five cooperating agents. Synthetic data only."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+llm = ["anthropic"]
+dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["child360", "child360.agents"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
