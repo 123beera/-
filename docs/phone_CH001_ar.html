@@ -152,7 +152,7 @@ body{margin:0;min-height:100vh;background:var(--sand);font-family:'Noto Kufi Ara
 <p><b>ماذا نشارك؟</b> اسم محمد وعمره، وأنكم تطلبون لقاءً تعريفياً.</p>
 <p><b>مع من؟</b> مركز التدخل المبكر فقط.</p>
 <p><b>من يراجع؟</b> منسق حالة محمد قبل أي تواصل.</p>
-<p><b>وإن لم ترغبوا؟</b> لا يُرسل شيء.</p>
+<p><b>وإن لم ترغبوا؟</b> لا يُرسل شيء للمركز، ويتواصل معكم منسّق الحالة ليسمع منكم.</p>
 </div>
 <button class="btn main" type="button" id="agree">أوافق على التواصل</button>
 <button class="btn alt" type="button" id="later">ليس الآن</button>
@@ -218,7 +218,7 @@ body{margin:0;min-height:100vh;background:var(--sand);font-family:'Noto Kufi Ara
   });
   var ok=document.getElementById('ok');
   document.getElementById('agree').onclick=function(){ok.textContent='سُجّلت موافقتكم. يراجعها منسق الحالة، ثم يتواصل المركز معكم لتحديد موعد. (نموذج تجريبي: لم يُرسل شيء)';ok.classList.add('show');};
-  document.getElementById('later').onclick=function(){ok.textContent='لا مشكلة. لن يُرسل شيء، ويبقى الاقتراح هنا متى احتجتموه.';ok.classList.add('show');};
+  document.getElementById('later').onclick=function(){ok.textContent='وصلنا ردّكم. لن يُرسل شيء للمركز، وسيتصل بكم منسّق حالة محمد ليسمع منكم ويجيب عن أسئلتكم.';ok.classList.add('show');};
   document.getElementById('reset').onclick=function(){
     document.querySelectorAll('.on').forEach(function(x){if(!x.closest('.tabs')&&!x.closest('#steps'))x.classList.remove('on');});
     document.querySelectorAll('.reasons').forEach(function(x){x.classList.remove('show')});

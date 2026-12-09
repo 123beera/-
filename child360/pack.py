@@ -69,7 +69,7 @@ def _now_card(x: dict, name: str) -> str:
 <dt>ماذا نشارك؟</dt><dd>اسم {name} وعمره، وأنكم تطلبون لقاءً تعريفياً.</dd>
 <dt>مع من؟</dt><dd>{escape(x["programme"]["ar"])} فقط.</dd>
 <dt>لماذا؟</dt><dd>ليتواصل معكم ويرتّب موعداً يناسبكم.</dd>
-<dt>وإن لم ترغبوا؟</dt><dd>لا يُرسل شيء ولا يُحجز أي موعد دون موافقتكم.</dd>
+<dt>وإن لم ترغبوا؟</dt><dd>لا يُرسل شيء للجهة ولا يُحجز أي موعد. ويتواصل معكم منسّق الحالة ليسمع منكم ويجيب عن أسئلتكم.</dd>
 </dl>
 <div class="choice"><button type="button" data-yes>أوافق على التواصل</button><button type="button" class="ghost" data-no>ليس الآن</button></div>
 <p class="state" data-state aria-live="polite"></p>
@@ -163,7 +163,7 @@ SCRIPT = """
 document.querySelectorAll('[data-consent]').forEach(function(box){
   var s=box.querySelector('[data-state]');
   box.querySelector('[data-yes]').onclick=function(){s.textContent='سُجّلت موافقتكم (نموذج تجريبي: لم يُرسل شيء).';};
-  box.querySelector('[data-no]').onclick=function(){s.textContent='لا مشكلة، لن يُرسل شيء. الاقتراح يبقى هنا متى احتجتموه.';};
+  box.querySelector('[data-no]').onclick=function(){s.textContent='وصلنا ردّكم. لن يُرسل شيء للجهة، وسيتصل بكم منسّق الحالة ليسمع منكم ويجيب عن أسئلتكم.';};
 });
 """
 
