@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إشراقة على جوال أسرة محمد · نموذج تفاعلي</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700&display=swap">
+<style>
+:root{--paper:#FBF6EE;--sand:#F3E6D3;--garnet:#9C2542;--deep:#4A0F22;--night:#2A0812;--saffron:#E0A040;--ink:#2B1B24;--soft:#6A5560;--ondark:#F4DCCB;--terra:#B5462E;--teal:#1F6F6B}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--sand);font-family:'Noto Kufi Arabic',Tahoma,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:56px;padding:32px;flex-wrap:wrap}
+.side{max-width:380px}
+.side h1{font-size:26px;color:var(--deep);margin:0 0 8px;line-height:1.5}
+.side p{margin:0 0 14px;color:var(--soft);line-height:1.8;font-size:15px}
+.steps{list-style:none;padding:0;margin:0 0 18px}
+.steps li{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-size:15px;line-height:1.7}
+.steps b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--garnet);color:#fff;display:grid;place-items:center;font-size:14px}
+.steps li.on b{background:var(--saffron);color:var(--deep)}
+.reset{font:inherit;border:2px solid var(--garnet);background:transparent;color:var(--garnet);border-radius:999px;padding:6px 18px;cursor:pointer;font-weight:600}
+.fine{font-size:13px!important}
+
+.phone{width:390px;height:800px;border-radius:54px;background:#111;padding:12px;box-shadow:0 30px 60px rgba(42,8,18,.35);position:relative;flex:none}
+.screen{width:100%;height:100%;border-radius:44px;overflow:hidden;position:relative;background:var(--paper)}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:120px;height:32px;border-radius:20px;background:#111;z-index:5}
+.view{position:absolute;inset:0;display:none;flex-direction:column}
+.view.show{display:flex}
+
+/* lock screen */
+.lock{background:linear-gradient(180deg,#14030A 0%,#4A0F22 55%,#9C2542 85%,#E0A040 100%);color:#fff;padding:70px 16px 24px;align-items:center}
+.lock .date{font-size:16px;color:var(--ondark)}
+.lock .time{font-size:76px;font-weight:600;line-height:1.1;margin-bottom:26px;font-family:system-ui,sans-serif;direction:ltr}
+.notif{width:100%;background:rgba(251,246,238,.93);color:var(--ink);border-radius:22px;padding:12px 14px;margin-bottom:10px;display:flex;gap:10px;text-align:right;cursor:pointer;border:0;font:inherit;align-items:flex-start}
+.notif:hover{background:#fff}
+.notif .ic{flex:none;width:38px;height:38px;border-radius:10px;background:var(--deep);display:grid;place-items:center}
+.notif .meta{font-size:12px;color:var(--soft);display:flex;justify-content:space-between;gap:8px}
+.notif .t{font-size:15px;font-weight:700;line-height:1.5;margin:2px 0 0}
+.notif .b{font-size:14px;line-height:1.6;margin:0}
+.tap{margin-top:auto;font-size:13px;color:var(--ondark);opacity:.9}
+
+/* app */
+.bar{background:var(--deep);color:#fff;padding:54px 18px 14px;display:flex;align-items:center;gap:10px}
+.bar .back{border:0;background:transparent;color:var(--ondark);font:inherit;font-size:22px;cursor:pointer;padding:0 4px}
+.bar h2{margin:0;font-size:18px;line-height:1.4}
+.bar p{margin:0;font-size:12px;color:var(--ondark)}
+.tabs{display:flex;background:var(--deep);padding:0 12px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--ondark);font:inherit;font-size:14px;padding:8px 0 10px;cursor:pointer;border-bottom:3px solid transparent}
+.tabs button.on{color:#fff;border-color:var(--saffron);font-weight:700}
+.body{flex:1;overflow:auto;padding:14px}
+.card{background:#fff;border-radius:20px;padding:14px 16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(74,15,34,.08)}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:0 10px;background:var(--saffron);color:var(--deep)}
+.chip.svc{background:var(--garnet);color:#fff}
+.card h3{margin:6px 0 2px;font-size:18px;color:var(--deep);line-height:1.5}
+.card .why{margin:0 0 6px;font-size:14px;line-height:1.7}
+.card .facts{margin:0 0 10px;font-size:13px;color:var(--soft);line-height:1.7}
+.btn{display:block;width:100%;text-align:center;border:0;border-radius:14px;padding:10px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;margin-top:8px}
+.btn.main{background:var(--terra);color:#fff}
+.btn.alt{background:var(--sand);color:var(--deep)}
+.btn[disabled]{opacity:.55;cursor:default}
+.fb{display:flex;gap:8px;margin-top:8px}
+.fb button{flex:1;border:2px solid var(--sand);background:#fff;border-radius:14px;padding:6px;font:inherit;font-size:14px;cursor:pointer;color:var(--deep)}
+.fb button.on{border-color:var(--garnet);background:#FBEFF2;font-weight:700}
+.reasons{display:none;margin-top:8px;flex-wrap:wrap;gap:6px}
+.reasons.show{display:flex}
+.reasons button{border:1px solid #D8C3A5;background:var(--paper);border-radius:999px;padding:2px 10px;font:inherit;font-size:12px;cursor:pointer}
+.reasons button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.month{font-size:13px;font-weight:700;color:var(--terra);margin:0}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px}
+.sw{width:46px;height:26px;border-radius:999px;background:#D8CFC4;position:relative;border:0;cursor:pointer;flex:none}
+.sw::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:right .2s}
+.sw.on{background:var(--teal)}
+.sw.on::after{right:23px}
+.consent{background:var(--paper);border-radius:16px;padding:12px 14px;border-inline-start:5px solid var(--garnet);font-size:13px;line-height:1.7;margin:8px 0}
+.consent b{color:var(--deep)}
+.consent p{margin:0 0 4px}
+.ok{background:#E6F2F1;color:var(--teal);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.7;display:none;margin-top:8px}
+.ok.show{display:block}
+.toast{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:14px;padding:8px 16px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;width:max-content;max-width:320px;text-align:center}
+.toast.show{opacity:1}
+.note{font-size:12px;color:var(--soft);line-height:1.7;margin:4px 2px 0}
+</style>
+</head>
+<body>
+
+<div class="side">
+<h1>إشراقة على جوال أسرة محمد</h1>
+<p>نموذج تفاعلي: اضغطوا على الإشعار وجرّبوا الأزرار. الفعاليات والجهات حقيقية بروابطها الرسمية، وبيانات محمد افتراضية.</p>
+<ol class="steps" id="steps">
+<li data-s="lock"><b>1</b><span>إشعار قصير على شاشة القفل، لا يذكر أي تشخيص</span></li>
+<li data-s="home"><b>2</b><span>بطاقة واحدة لكل اقتراح: السبب، والرابط الرسمي، ورأي الأسرة</span></li>
+<li data-s="svc"><b>3</b><span>الخدمة المتخصصة: موافقتكم أولاً، ويراجعها المنسق قبل أي تواصل</span></li>
+<li data-s="soon"><b>4</b><span>«قادم»: نبّهوني عند فتح التسجيل، فلا تفوتكم المخيمات</span></li>
+</ol>
+<button class="reset" id="reset" type="button">ابدأ من جديد</button>
+<p class="fine" style="margin-top:14px">آخر تحقق من مصادر الفعاليات: 9 ديسمبر 2026. لا يُرسل هذا النموذج أي شيء.</p>
+</div>
+
+<div class="phone"><div class="screen"><div class="notch"></div>
+
+<!-- 1 lock -->
+<section class="view lock show" id="v-lock">
+<p class="date">الأربعاء 9 ديسمبر</p>
+<p class="time">8:15</p>
+<button class="notif" type="button" data-go="home">
+<span class="ic"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><path d="M44.12 24 50.19 20.5M39 18.88 42.5 12.81M32 17V10M25 18.88 21.5 12.81M19.88 24 13.81 20.5" stroke="#E0A040" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M11.32 34.65A21 21 0 0 0 52.68 34.65" stroke="#F4DCCB" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="32" cy="31" r="8.5" fill="#E0A040"/></svg></span>
+<span style="flex:1"><span class="meta"><span>إشراقة</span><span>الآن</span></span>
+<p class="t">فعالية في الشارقة تناسب محمد</p>
+<p class="b">متحف الشارقة للعلوم: لاهتمامه بالبناء والتركيب</p></span>
+</button>
+<button class="notif" type="button" data-go="svc">
+<span class="ic"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><path d="M44.12 24 50.19 20.5M39 18.88 42.5 12.81M32 17V10M25 18.88 21.5 12.81M19.88 24 13.81 20.5" stroke="#E0A040" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M11.32 34.65A21 21 0 0 0 52.68 34.65" stroke="#F4DCCB" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="32" cy="31" r="8.5" fill="#E0A040"/></svg></span>
+<span style="flex:1"><span class="meta"><span>إشراقة</span><span>الآن</span></span>
+<p class="t">اقتراح جديد من إشراقة</p>
+<p class="b">خدمة حكومية في الشارقة قد تفيد أسرتكم. التفاصيل داخل التطبيق.</p></span>
+</button>
+<p class="tap">اضغطوا على أي إشعار</p>
+</section>
+
+<!-- 2 home -->
+<section class="view" id="v-home">
+<div class="bar"><button class="back" type="button" data-go="lock" aria-label="رجوع">›</button><div><h2>اقتراحات محمد</h2><p>ديسمبر 2026 · اقتراحان هذا الشهر</p></div></div>
+<div class="tabs"><button class="on" type="button" data-go="home">الآن</button><button type="button" data-go="soon">قادم</button></div>
+<div class="body">
+<article class="card" data-item="museum">
+<span class="chip">للأسرة</span>
+<h3>متحف الشارقة للعلوم</h3>
+<p class="why">تناسب اهتمامات محمد: البناء والتركيب</p>
+<p class="facts">هيئة الشارقة للمتاحف · لكل الأعمار · متاح طوال العام · أكثر من 50 معروضاً تفاعلياً</p>
+<a class="btn main" href="https://www.sharjahmuseums.ae" target="_blank" rel="noopener">الموقع الرسمي للجهة</a>
+<div class="fb"><button type="button" data-fb="yes">مهتم</button><button type="button" data-fb="no">مب مناسب</button></div>
+<div class="reasons"><button type="button">بعيد عنّا</button><button type="button">زرناه</button><button type="button">مب وقته</button><button type="button">ما يناسب محمد</button></div>
+</article>
+<article class="card">
+<span class="chip svc">خدمة حكومية</span>
+<h3>مركز التدخل المبكر</h3>
+<p class="why">اقتراح من ملف محمد. القرار قراركم.</p>
+<button class="btn alt" type="button" data-go="svc">التفاصيل والموافقة</button>
+</article>
+<p class="note">ثلاثة اقتراحات في الشهر بحد أقصى. يمكنكم الإيقاف من الإعدادات.</p>
+</div>
+</section>
+
+<!-- 3 service -->
+<section class="view" id="v-svc">
+<div class="bar"><button class="back" type="button" data-go="home" aria-label="رجوع">›</button><div><h2>مركز التدخل المبكر</h2><p>مدينة الشارقة للخدمات الإنسانية</p></div></div>
+<div class="body">
+<article class="card">
+<span class="chip svc">خدمة حكومية</span>
+<p class="why" style="margin-top:6px">الدعم المبكر يصنع فرقاً كبيراً في هذا العمر. هذا اقتراح فقط، والقرار قراركم.</p>
+<p class="facts">من الولادة حتى 5 سنوات · متاح طوال العام · يبدأ التسجيل بزيارة قسم الخدمة الاجتماعية</p>
+<div class="consent">
+<p><b>موافقتكم أولاً</b></p>
+<p><b>ماذا نشارك؟</b> اسم محمد وعمره، وأنكم تطلبون لقاءً تعريفياً.</p>
+<p><b>مع من؟</b> مركز التدخل المبكر فقط.</p>
+<p><b>من يراجع؟</b> منسق حالة محمد قبل أي تواصل.</p>
+<p><b>وإن لم ترغبوا؟</b> لا يُرسل شيء.</p>
+</div>
+<button class="btn main" type="button" id="agree">أوافق على التواصل</button>
+<button class="btn alt" type="button" id="later">ليس الآن</button>
+<p class="ok" id="ok"></p>
+<a class="btn alt" href="https://schs.ae/en/early-intervention-center" target="_blank" rel="noopener">الموقع الرسمي للجهة</a>
+</article>
+</div>
+</section>
+
+<!-- 4 soon -->
+<section class="view" id="v-soon">
+<div class="bar"><button class="back" type="button" data-go="lock" aria-label="رجوع">›</button><div><h2>اقتراحات محمد</h2><p>فعاليات سنوية لم تُعلن مواعيدها بعد</p></div></div>
+<div class="tabs"><button type="button" data-go="home">الآن</button><button class="on" type="button" data-go="soon">قادم</button></div>
+<div class="body">
+<article class="card">
+<p class="month">يوليو 2027 · متوقع</p>
+<h3>المخيم الصيفي لمؤسسة الشارقة للفنون</h3>
+<p class="why">من 3 سنوات · تناسب اهتمامات محمد: البناء والتركيب</p>
+<div class="toggle"><span>نبّهني عند فتح التسجيل</span><button class="sw" type="button" aria-pressed="false" aria-label="نبّهني"></button></div>
+<button class="btn alt" type="button" disabled>أضف للتقويم · يتفعّل عند إعلان الموعد</button>
+<a class="btn main" href="https://www.sharjahart.org" target="_blank" rel="noopener">الموقع الرسمي للجهة</a>
+</article>
+<article class="card">
+<p class="month">نوفمبر 2027 · متوقع</p>
+<h3>مدينة الطفولة المبكرة</h3>
+<p class="why">مجانية · حضانات الشارقة الحكومية</p>
+<div class="toggle"><span>نبّهني عند إعلان الموعد</span><button class="sw" type="button" aria-pressed="false" aria-label="نبّهني"></button></div>
+<a class="btn main" href="https://sea.ac.ae" target="_blank" rel="noopener">الموقع الرسمي للجهة</a>
+</article>
+<article class="card">
+<p class="month">نوفمبر 2027 · متوقع</p>
+<h3>معرض الشارقة الدولي للكتاب</h3>
+<p class="why">أنشطة الأطفال · لكل الأعمار</p>
+<div class="toggle"><span>نبّهني عند إعلان الموعد</span><button class="sw" type="button" aria-pressed="false" aria-label="نبّهني"></button></div>
+<a class="btn main" href="https://www.sibf.com" target="_blank" rel="noopener">الموقع الرسمي للجهة</a>
+</article>
+</div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div></div>
+
+<script>
+(function(){
+  var views={lock:'v-lock',home:'v-home',svc:'v-svc',soon:'v-soon'};
+  var toast=document.getElementById('toast'),t;
+  function say(m){toast.textContent=m;toast.classList.add('show');clearTimeout(t);t=setTimeout(function(){toast.classList.remove('show')},2200);}
+  function go(k){
+    Object.keys(views).forEach(function(v){document.getElementById(views[v]).classList.toggle('show',v===k);});
+    document.querySelectorAll('#steps li').forEach(function(li){li.classList.toggle('on',li.dataset.s===k);});
+  }
+  document.addEventListener('click',function(e){
+    var g=e.target.closest('[data-go]'); if(g){go(g.dataset.go);return;}
+    var f=e.target.closest('[data-fb]');
+    if(f){var card=f.closest('.card');card.querySelectorAll('[data-fb]').forEach(function(b){b.classList.toggle('on',b===f);});
+      card.querySelector('.reasons').classList.toggle('show',f.dataset.fb==='no');
+      say(f.dataset.fb==='yes'?'شكراً! بنقترح لكم أشياء قريبة من اهتمامات محمد':'وش السبب؟ يساعدنا نقترح أنسب');return;}
+    var r=e.target.closest('.reasons button');
+    if(r){r.parentNode.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b===r);});say('وصلنا رأيكم، شكراً');return;}
+    var s=e.target.closest('.sw');
+    if(s){var on=!s.classList.contains('on');s.classList.toggle('on',on);s.setAttribute('aria-pressed',on);
+      say(on?'بننبهكم أول ما تعلن الجهة الموعد':'أوقفنا التنبيه');return;}
+  });
+  var ok=document.getElementById('ok');
+  document.getElementById('agree').onclick=function(){ok.textContent='سُجّلت موافقتكم. يراجعها منسق الحالة، ثم يتواصل المركز معكم لتحديد موعد. (نموذج تجريبي: لم يُرسل شيء)';ok.classList.add('show');};
+  document.getElementById('later').onclick=function(){ok.textContent='لا مشكلة. لن يُرسل شيء، ويبقى الاقتراح هنا متى احتجتموه.';ok.classList.add('show');};
+  document.getElementById('reset').onclick=function(){
+    document.querySelectorAll('.on').forEach(function(x){if(!x.closest('.tabs')&&!x.closest('#steps'))x.classList.remove('on');});
+    document.querySelectorAll('.reasons').forEach(function(x){x.classList.remove('show')});
+    document.querySelectorAll('.sw').forEach(function(x){x.setAttribute('aria-pressed','false')});
+    ok.classList.remove('show');go('lock');
+  };
+  go('lock');
+})();
+</script>
+</body>
+</html>
