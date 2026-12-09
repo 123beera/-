@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Interactive demo of Ishraqa (Sharjah Child 360), a proposed proactive child-care system for Sharjah run by five cooperating agents. Step through one child's journey from birth registration to diagnosis, nursery transition and the annual service-demand forecast, and see what each agent did, what was shared and what was withheld. Arabic-first dashboard with an English toggle, in garnet and saffron on warm paper with a sunrise mark. All data is synthetic.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Reem+Kufi:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Marhey:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   /* Ishraqa identity: dawn over Sharjah. Warm paper, garnet for structure, one saffron sun.
@@ -23,7 +23,7 @@
   --wash: #F6EEE2;          /* sand tint for panels */
   --paper: #FDFAF5;
   --card: #FFFFFF;
-  --mk-sun: var(--saffron); --mk-ray: var(--saffron); --mk-arc: var(--garnet);
+  --mk-sun: var(--saffron); --mk-ray: #C4532F; --mk-face: #3B1026;
   --font: "IBM Plex Sans", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
   color-scheme: light;
 }
@@ -40,7 +40,7 @@ svg.mk { display: block; flex: none; }
 /* Top bar */
 .top { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; padding-block: 16px 12px; border-bottom: 1px solid var(--garnet); }
 .brand { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; }
-.brand .wordmark { font-family: "Reem Kufi", var(--font); font-weight: 600; font-size: 26px; line-height: 1.2; color: var(--garnet-deep); }
+.brand .wordmark { font-family: Marhey, var(--font); font-weight: 700; font-size: 26px; line-height: 1.2; color: var(--garnet-deep); }
 .brand .latin { font-weight: 600; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--garnet); }
 .brand .tag { color: var(--ink-soft); font-size: 14px; border-inline-start: 1px solid var(--line); padding-inline-start: 12px; }
 .tools { display: flex; align-items: center; gap: 12px; }
@@ -71,9 +71,9 @@ html[lang="en"] .hero h1 { line-height: 1.25; }
 .story ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .story li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13.5px; color: var(--ink-soft); line-height: 1.5; }
 .story li b { display: block; color: var(--ink); font-size: 14.5px; }
-.story .k-dot { --mk-arc: #DCCDB8; --mk-ray: #DCCDB8; }
+.story .k-dot { --mk-ray: #DCCDB8; --mk-face: #C9B79F; }
 .story .k-arc { --mk-sun: #DCCDB8; --mk-ray: #DCCDB8; }
-.story .k-rays { --mk-sun: #DCCDB8; --mk-arc: #DCCDB8; }
+.story .k-rays { --mk-sun: #DCCDB8; --mk-face: #DCCDB8; }
 
 /* Sections */
 section { padding-block: 8px 56px; scroll-margin-top: 12px; }
@@ -228,8 +228,8 @@ tr.pick button { border: 0; background: none; padding: 0; cursor: pointer; font-
 .edge i::after { content: ""; position: absolute; inset-inline-end: -1px; top: -5px; border-block: 4.5px solid transparent; border-inline-start: 8px solid var(--garnet-deep); }
 .proposed .node { background: transparent; border-style: dashed; border-color: var(--ink-soft); color: var(--ink-soft); }
 .proposed .edge i { border-top-style: dashed; }
-.core { --mk-arc: #fff; background: var(--garnet-deep); color: #fff; border-radius: 16px; padding: 20px 20px 18px; display: grid; align-content: center; justify-items: start; gap: 6px; }
-.core b { font-family: "Reem Kufi", var(--font); font-weight: 600; font-size: 26px; line-height: 1.3; }
+.core { --mk-ray: #F4C27A; --mk-face: var(--garnet-deep); background: var(--garnet-deep); color: #fff; border-radius: 16px; padding: 20px 20px 18px; display: grid; align-content: center; justify-items: start; gap: 6px; }
+.core b { font-family: Marhey, var(--font); font-weight: 700; font-size: 26px; line-height: 1.3; }
 html[lang="en"] .core b { font-family: var(--font); font-size: 21px; }
 .core p { font-size: 14px; }
 .core p.empty { color: var(--saffron-soft); }
@@ -281,18 +281,9 @@ footer p + p { margin-top: 6px; }
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!-- The Ishraqa mark: the child (dot) held in Sharjah's hand (arc), with five rays for the five agents. -->
-  <symbol id="mk-full" viewBox="0 0 64 64">
-    <g fill="none" stroke-linecap="round" stroke-width="3.4" style="stroke:var(--mk-ray)">
-      <path d="M44.12 24 50.19 20.5M39 18.88 42.5 12.81M32 17V10M25 18.88 21.5 12.81M19.88 24 13.81 20.5"/>
-    </g>
-    <path d="M11.32 34.65A21 21 0 0 0 52.68 34.65" fill="none" stroke-linecap="round" stroke-width="5.2" style="stroke:var(--mk-arc)"/>
-    <circle cx="32" cy="31" r="8" style="fill:var(--mk-sun)"/>
-  </symbol>
-  <symbol id="mk-mini" viewBox="0 0 64 64">
-    <path d="M9 32A23 23 0 0 0 55 32" fill="none" stroke-linecap="round" stroke-width="8" style="stroke:var(--mk-arc)"/>
-    <circle cx="32" cy="27" r="11" style="fill:var(--mk-sun)"/>
-  </symbol>
+  <!-- The Ishraqa mark: a sun drawn as a child would draw it, smiling at the family. -->
+  <symbol id="mk-full" viewBox="0 0 64 64"><path d="M32.00 16.50Q30.60 12.05 34.56 7.63" style="stroke:var(--mk-ray)" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M43.15 21.23Q44.85 17.73 50.05 17.90" style="stroke:var(--mk-ray)" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M47.49 32.54Q51.69 31.31 55.67 35.33" style="stroke:var(--mk-ray)" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M42.77 43.15Q45.97 44.58 45.61 49.42" style="stroke:var(--mk-ray)" stroke-width="3.0" stroke-linecap="round" fill="none"/><path d="M31.46 47.49Q32.68 51.39 28.76 55.07" style="stroke:var(--mk-ray)" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M20.85 42.77Q19.32 46.08 14.35 45.79" style="stroke:var(--mk-ray)" stroke-width="3.1" stroke-linecap="round" fill="none"/><path d="M16.51 32.54Q12.21 34.08 7.76 30.30" style="stroke:var(--mk-ray)" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M21.23 20.85Q17.81 19.22 18.02 14.11" style="stroke:var(--mk-ray)" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M43.79 32.00Q43.79 32.00 43.73 33.03Q43.67 34.06 43.25 35.00Q42.82 35.94 42.30 36.79Q41.78 37.64 41.24 38.48Q40.71 39.31 40.06 40.07Q39.40 40.82 38.55 41.35Q37.71 41.88 36.75 42.15Q35.79 42.41 34.83 42.53Q33.88 42.64 32.94 42.69Q32.00 42.74 31.07 42.67Q30.13 42.60 29.23 42.34Q28.33 42.09 27.46 41.73Q26.59 41.37 25.68 41.00Q24.76 40.62 23.82 40.14Q22.87 39.66 22.11 38.91Q21.34 38.15 21.02 37.13Q20.71 36.11 20.82 35.03Q20.93 33.95 21.16 32.98Q21.39 32.00 21.50 31.08Q21.61 30.17 21.69 29.22Q21.77 28.28 22.08 27.36Q22.38 26.44 22.96 25.68Q23.55 24.91 24.28 24.29Q25.01 23.66 25.76 23.07Q26.51 22.48 27.32 21.92Q28.13 21.36 29.06 20.97Q29.99 20.58 30.99 20.46Q32.00 20.34 33.01 20.44Q34.02 20.54 35.01 20.79Q35.99 21.04 36.89 21.51Q37.79 21.98 38.48 22.72Q39.16 23.46 39.60 24.36Q40.03 25.26 40.39 26.11Q40.74 26.95 41.25 27.70Q41.76 28.45 42.37 29.26Q42.99 30.06 43.39 31.03Z" style="fill:var(--mk-sun)"/><circle cx="28.2" cy="30" r="1.5" style="fill:var(--mk-face)"/><circle cx="35.8" cy="29.6" r="1.5" style="fill:var(--mk-face)"/><path d="M27.4 35.2Q32 39.6 36.8 34.8" style="stroke:var(--mk-face)" stroke-width="1.7" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="mk-mini" viewBox="0 0 64 64"><path d="M32.00 16.50Q30.60 12.05 34.56 7.63" style="stroke:var(--mk-ray)" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M43.15 21.23Q44.85 17.73 50.05 17.90" style="stroke:var(--mk-ray)" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M47.49 32.54Q51.69 31.31 55.67 35.33" style="stroke:var(--mk-ray)" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M42.77 43.15Q45.97 44.58 45.61 49.42" style="stroke:var(--mk-ray)" stroke-width="3.0" stroke-linecap="round" fill="none"/><path d="M31.46 47.49Q32.68 51.39 28.76 55.07" style="stroke:var(--mk-ray)" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M20.85 42.77Q19.32 46.08 14.35 45.79" style="stroke:var(--mk-ray)" stroke-width="3.1" stroke-linecap="round" fill="none"/><path d="M16.51 32.54Q12.21 34.08 7.76 30.30" style="stroke:var(--mk-ray)" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M21.23 20.85Q17.81 19.22 18.02 14.11" style="stroke:var(--mk-ray)" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M43.79 32.00Q43.79 32.00 43.73 33.03Q43.67 34.06 43.25 35.00Q42.82 35.94 42.30 36.79Q41.78 37.64 41.24 38.48Q40.71 39.31 40.06 40.07Q39.40 40.82 38.55 41.35Q37.71 41.88 36.75 42.15Q35.79 42.41 34.83 42.53Q33.88 42.64 32.94 42.69Q32.00 42.74 31.07 42.67Q30.13 42.60 29.23 42.34Q28.33 42.09 27.46 41.73Q26.59 41.37 25.68 41.00Q24.76 40.62 23.82 40.14Q22.87 39.66 22.11 38.91Q21.34 38.15 21.02 37.13Q20.71 36.11 20.82 35.03Q20.93 33.95 21.16 32.98Q21.39 32.00 21.50 31.08Q21.61 30.17 21.69 29.22Q21.77 28.28 22.08 27.36Q22.38 26.44 22.96 25.68Q23.55 24.91 24.28 24.29Q25.01 23.66 25.76 23.07Q26.51 22.48 27.32 21.92Q28.13 21.36 29.06 20.97Q29.99 20.58 30.99 20.46Q32.00 20.34 33.01 20.44Q34.02 20.54 35.01 20.79Q35.99 21.04 36.89 21.51Q37.79 21.98 38.48 22.72Q39.16 23.46 39.60 24.36Q40.03 25.26 40.39 26.11Q40.74 26.95 41.25 27.70Q41.76 28.45 42.37 29.26Q42.99 30.06 43.39 31.03Z" style="fill:var(--mk-sun)"/></symbol>
 </svg>
 <div class="wrap">
   <header class="top">
@@ -435,9 +426,9 @@ const UI = {
   storyTitle: { ar: "لماذا «إشراقة»؟", en: "Why “Ishraqa”?" },
   storyText: { ar: "في اسم الشارقة معنى الشروق، وكل طفل يولد فيها إشراقة جديدة. اسم وهوية مستلهمان من عناية صاحب السمو حاكم الشارقة بأطفال الإمارة، والشارقة مدينة صديقة للطفل باعتراف اليونيسف.",
                en: "Sharjah's name carries the meaning of sunrise, and ishraqa is the Arabic for a new dawn: every child born here is one. The name and identity are inspired by the care His Highness the Ruler of Sharjah gives the emirate's children; UNICEF recognises Sharjah as a Child Friendly City." },
-  keyDot: { ar: "النقطة", en: "The dot" }, keyDotText: { ar: "الطفل في المركز", en: "The child, at the centre" },
-  keyArc: { ar: "القوس", en: "The arc" }, keyArcText: { ar: "كفّ الشارقة التي تحتضنه، وبسمة الإمارة الباسمة", en: "Sharjah's hand holding the child, and the smile of the Smiling Emirate" },
-  keyRays: { ar: "الأشعة الخمسة", en: "The five rays" }, keyRaysText: { ar: "الوكلاء الخمسة الذين يرافقون رحلته", en: "The five agents that follow the journey" },
+  keyDot: { ar: "الشمس", en: "The sun" }, keyDotText: { ar: "الطفل في المركز، وكل طفل إشراقة", en: "The child at the centre: every child is a new dawn" },
+  keyArc: { ar: "الابتسامة", en: "The smile" }, keyArcText: { ar: "بسمة الإمارة الباسمة، وطمأنينة الأهل", en: "The smile of the Smiling Emirate, and a family at ease" },
+  keyRays: { ar: "خط الطفل", en: "A child's hand" }, keyRaysText: { ar: "أشعة بألوان شمعية كأن طفلاً رسمها: الهوية من عيون الأطفال", en: "Crayon rays, as a child would draw them: the identity seen through children's eyes" },
   identityNote: { ar: "«إشراقة» اسم وهوية مقترحان لهذا النموذج الأولي، وليست منصة حكومية رسمية.", en: "“Ishraqa” is a proposed name and identity for this prototype. It is not an official government platform." },
   synthetic: { ar: "بيانات افتراضية", en: "Synthetic data" },
   navJourney: { ar: "الرحلة", en: "Journey" }, navForecast: { ar: "التوقعات", en: "Forecast" },
