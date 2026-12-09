@@ -14,6 +14,7 @@ from datetime import date, timedelta
 from .events import BIRTH_REGISTERED, DIAGNOSIS_RECORDED, Event
 from .knowledge import (
     AUTISM, DEVELOPMENTAL_DELAY, EMIRATI, HEARING_IMPAIRMENT, RESIDENCIES, RESIDENT, SPEECH_DELAY,
+    STRENGTHS,
 )
 from .models import ChildProfile, Diagnosis
 from .agents.health import DEFAULT_PROVIDER
@@ -29,6 +30,17 @@ PILOT = [
     ("CH005", date(2022, 9, 30), EMIRATI, "sharjah_city", None),
 ]
 SCENARIO_CHILD = "CH001"
+
+# What the families and nurseries have noticed about the pilot children: strengths, and a
+# notable gift. CH003 has both a hearing impairment and a gift: a need is never the whole child.
+PILOT_OBSERVATIONS = {
+    "CH001": (["building", "music"], False),
+    "CH002": (["social", "movement"], False),
+    "CH003": (["art", "numbers"], True),
+    "CH004": (["nature"], False),
+    "CH005": (["language", "numbers"], True),
+}
+GIFTED_SHARE = 0.07
 
 # Children with an approved diagnosis who are inside the service window on the target
 # date, pilot children included: 170 in all, 120 Emirati and 50 resident.
@@ -69,6 +81,9 @@ def background_registry(seed: int = 360) -> list[ChildProfile]:
             remaining[(diagnosis[0], nationality)] -= 1
 
     profiles: list[ChildProfile] = []
+    # A separate stream, so adding observations does not move any date of birth.
+    observed = random.Random(seed + 1)
+    strength_keys = list(STRENGTHS)
 
     def add(age_days_at_target: int, nationality: str, condition: str | None) -> None:
         dob = FORECAST_TARGET - timedelta(days=age_days_at_target)
@@ -79,6 +94,8 @@ def background_registry(seed: int = 360) -> list[ChildProfile]:
         if condition:
             diagnosed_on = dob + timedelta(days=rng.randint(400, 500))
             profile.diagnoses.append(Diagnosis(condition, diagnosed_on, DEFAULT_PROVIDER))
+        profile.strengths = observed.sample(strength_keys, observed.choice((1, 1, 2, 2, 3)))
+        profile.gifted = observed.random() < GIFTED_SHARE
         profiles.append(profile)
 
     for (condition, nationality), count in remaining.items():
@@ -90,3 +107,12 @@ def background_registry(seed: int = 360) -> list[ChildProfile]:
     for _ in range(NO_CONDITION):
         add(rng.randint(300, 2540), rng.choice((EMIRATI, EMIRATI, RESIDENT)), None)
     return profiles
+
+
+def apply_observations(profiles: dict[str, ChildProfile]) -> None:
+    """Record the pilot children's strengths once their profiles exist."""
+    for child_id, (strengths, gifted) in PILOT_OBSERVATIONS.items():
+        profile = profiles.get(child_id)
+        if profile:
+            profile.strengths = list(strengths)
+            profile.gifted = gifted

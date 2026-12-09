@@ -60,6 +60,9 @@ class ChildProfile:
     # Recipient role -> day the guardian consented to sharing with that role.
     consents: dict[str, date] = field(default_factory=dict)
     summary: Summary | None = None
+    # Observed strengths (keys of knowledge.STRENGTHS) and whether a notable gift was noted.
+    strengths: list[str] = field(default_factory=list)
+    gifted: bool = False
 
     def age_on(self, on: date) -> int:
         return age_on(self.dob, on)

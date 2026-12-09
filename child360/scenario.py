@@ -17,11 +17,14 @@ from .events import (
 )
 from .i18n import T, age_text, date_text
 from .knowledge import (
-    AUTISM, BASIS, CONDITIONS, EMIRATI, FIELDS, NATIONALITIES, NO_CONDITION, PARTIES, RESIDENCIES,
-    STAGE_LABELS, label,
+    AUTISM, BASIS, CONDITIONS, EMIRATI, FIELDS, GIFTED, NATIONALITIES, NEED_KINDS, NO_CONDITION, PARTIES,
+    RESIDENCIES, STAGE_LABELS, STRENGTHS, label,
 )
+from .census import build_census
 from .models import ChildProfile
-from .synthetic import FORECAST_TARGET, PILOT, SCENARIO_CHILD, background_registry, pilot_events
+from .synthetic import (
+    FORECAST_TARGET, PILOT, SCENARIO_CHILD, apply_observations, background_registry, pilot_events,
+)
 from .system import Child360
 
 DISCLAIMER = T(
@@ -75,6 +78,7 @@ def new_system(summarizer=None) -> Child360:
         system.profiles[profile.child_id] = profile
     for event in pilot_events():
         system.dispatch(event)
+    apply_observations(system.profiles)
     return system
 
 
@@ -112,6 +116,8 @@ def profile_card(profile: ChildProfile, on: date) -> dict:
         "support_needs": summary.support_needs if summary else [],
         "recommended_action": summary.recommended_action if summary else None,
         "generated_by": summary.generated_by if summary else None,
+        "strengths": [STRENGTHS[k] for k in profile.strengths],
+        "gifted": profile.gifted,
     }
 
 
@@ -140,6 +146,7 @@ def play_scenario(summarizer=None) -> tuple[Child360, dict]:
         system.review(event.occurred_on)  # the scheduler's periodic review, up to this day
         # Dispatch a copy so the scenario can be replayed.
         result = system.dispatch(Event(event.type, event.occurred_on, dict(event.payload), event.source))
+        apply_observations(system.profiles)
         child = system.get(SCENARIO_CHILD)
         steps.append({
             "index": index,
@@ -172,11 +179,13 @@ def play_scenario(summarizer=None) -> tuple[Child360, dict]:
         "triggers": [{"type": key, **value} for key, value in TRIGGERS.items()],
         "steps": steps,
         "children": [profile_card(system.get(child_id), as_of) for child_id, *_ in PILOT],
+        "census": build_census(system.profiles.values(), as_of),
         "audit": journey,
         "labels": {
             "parties": PARTIES, "fields": FIELDS, "basis": BASIS, "stages": STAGE_LABELS,
             "nationalities": NATIONALITIES, "residencies": RESIDENCIES,
             "conditions": {key: value["label"] for key, value in CONDITIONS.items()},
+            "strengths": STRENGTHS, "need_kinds": NEED_KINDS, "gifted": GIFTED,
             "individual_fields": list(INDIVIDUAL_FIELDS),
         },
     }

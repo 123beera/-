@@ -146,7 +146,31 @@ h3 { font-size: 15px; font-weight: 600; color: var(--garnet-deep); margin-bottom
 .by { margin-top: 16px; font-size: 13px; color: var(--ink-soft); display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
 .by .btn { font-size: 13px; padding: 3px 12px; }
 
-/* Forecast */
+/* Children at a glance */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px 18px; }
+.tile .v { font-weight: 300; font-size: 44px; line-height: 1.1; color: var(--garnet); }
+.tile .v small { font-size: 18px; color: var(--ink-soft); margin-inline-start: 6px; }
+.tile .k { font-size: 14px; color: var(--ink-soft); margin-top: 4px; }
+.tile.sun { border-top: 3px solid var(--saffron); }
+.tile.sun .v { color: var(--garnet-deep); }
+.cs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 52px; margin-top: 34px; }
+.cs h3 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+.hb { display: grid; grid-template-columns: 11em minmax(0, 1fr); align-items: center; gap: 4px 14px; margin-bottom: 8px; font-size: 14.5px; }
+.hb .lane { display: grid; grid-template-columns: minmax(0, 1fr) 3em; align-items: center; gap: 8px; }
+.hb .track2 { display: block; }
+.hb .fill { display: block; height: 22px; min-width: 3px; border-start-end-radius: 4px; border-end-end-radius: 4px; background: var(--saffron); }
+.hb .fill.support { background: var(--garnet); }
+.hb .fill.enrichment { background: var(--saffron); }
+.hb .fill.routine { background: #C9B8A8; }
+.hb .fill:hover, .hb .fill:focus-visible { filter: brightness(.92); }
+.hb .n { font-size: 14px; font-weight: 600; }
+.cs table { margin-top: 18px; }
+.strengths { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.strength { font-size: 13.5px; border-radius: 999px; padding: 1px 12px; background: var(--saffron-soft); color: var(--ink); }
+.strength.gift { background: var(--garnet-deep); color: #fff; }
+@media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cs { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+
 .fc { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 52px; align-items: start; }
 .big { font-weight: 300; font-size: clamp(72px, 11vw, 112px); line-height: 1; color: var(--garnet); }
 .big + p { font-size: 17px; margin-top: 6px; }
@@ -288,6 +312,7 @@ footer p + p { margin-top: 6px; }
   </header>
   <nav class="jump" aria-label="Sections">
     <a href="#journey" data-t="navJourney"></a>
+    <a href="#census" data-t="navCensus"></a>
     <a href="#forecast" data-t="navForecast"></a>
     <a href="#children" data-t="navChildren"></a>
     <a href="#agents" data-t="navAgents"></a>
@@ -339,6 +364,11 @@ footer p + p { margin-top: 6px; }
           <div id="profile"></div>
         </div>
       </div>
+    </section>
+
+    <section id="census">
+      <div class="sec-head"><h2 data-t="censusTitle"></h2><p id="census-sub"></p></div>
+      <div id="census-body"></div>
     </section>
 
     <section id="forecast">
@@ -411,7 +441,20 @@ const UI = {
   identityNote: { ar: "«إشراقة» اسم وهوية مقترحان لهذا النموذج الأولي، وليست منصة حكومية رسمية.", en: "“Ishraqa” is a proposed name and identity for this prototype. It is not an official government platform." },
   synthetic: { ar: "بيانات افتراضية", en: "Synthetic data" },
   navJourney: { ar: "الرحلة", en: "Journey" }, navForecast: { ar: "التوقعات", en: "Forecast" },
-  navChildren: { ar: "الأطفال", en: "Children" }, navAgents: { ar: "الوكلاء", en: "Agents" },
+  navChildren: { ar: "الأطفال", en: "Children" }, navCensus: { ar: "أطفالنا في لمحة", en: "At a glance" },
+  censusTitle: { ar: "أطفالنا في لمحة: ما يتقنونه، وما يحتاجونه", en: "Our children at a glance: what they are good at, and what they need" },
+  censusSub: { ar: "الأطفال دون 7 سنوات في السجل الافتراضي، حتى {date}", en: "Children under 7 in the synthetic registry, as of {date}" },
+  cTotal: { ar: "طفلاً ترافقهم المنظومة", en: "children the system follows" },
+  cSplit: { ar: "إماراتي · مقيم", en: "Emirati · resident" },
+  cStrength: { ar: "من الأطفال لكلٍّ منهم نقطة قوة واحدة على الأقل", en: "of children have at least one recorded strength" },
+  cGifted: { ar: "طفلاً بموهبة لافتة، منهم {n} يحتاجون دعماً أيضاً", en: "children with a notable gift; {n} of them also need support" },
+  cStrengthsTitle: { ar: "نقاط القوة كما تلاحظها الأسر والحضانات", en: "Strengths, as families and nurseries notice them" },
+  cNeedsTitle: { ar: "أنواع الاحتياج: ليست كلها صعوبات", en: "Kinds of need: not all of them are difficulties" },
+  cSupportBy: { ar: "الدعم المتخصص حسب الحالة", en: "Specialist support by condition" },
+  cChildren: { ar: "طفلاً", en: "children" },
+  cNote: { ar: "قد يجمع الطفل الواحد أكثر من نقطة قوة، وقد يحتاج دعماً وإثراءً معاً. أعداد افتراضية مجمّعة دون بيانات تعريفية، وتُحجب أي خلية أقل من {n}.",
+           en: "One child can have several strengths, and can need both support and enrichment. Synthetic aggregate counts with no identifying data; any cell below {n} is suppressed." },
+  strengths: { ar: "نقاط القوة", en: "Strengths" }, navAgents: { ar: "الوكلاء", en: "Agents" },
   navFlow: { ar: "تدفق البيانات", en: "Data flow" }, navAudit: { ar: "سجل التدقيق", en: "Audit trail" },
   h1: { ar: "رحلة الطفل {id} من تسجيل الولادة إلى توقعات {month}", en: "Child {id}, from birth registration to the {month} forecast" },
   lead: { ar: "خمسة وكلاء يتابعون الطفل منذ تسجيل ولادته، ويهيئون الحضانة قبل وصوله، ويشاركون كل جهة ما تحتاجه فقط.",
@@ -641,6 +684,9 @@ function profileCard(card) {
     h("div", { class: "id num" }, card.child_id),
     h("div", { class: "by", style: "margin-top:0" }, t("asOf", { date: fmtDate(card.as_of) })),
     h("dl", { class: "kv" }, rows.map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])),
+    (card.strengths || []).length ? [h("h4", {}, t("strengths")), h("div", { class: "strengths" },
+      card.gifted ? h("span", { class: "strength gift" }, L(S.labels.gifted)) : null,
+      card.strengths.map((x) => h("span", { class: "strength" }, L(x))))] : null,
     h("h4", {}, t("summary")), h("p", {}, L(draft ? draft.narrative : card.narrative)),
     h("h4", {}, t("needs")), h("ul", { class: "needs" }, needs.map((n) => h("li", {}, mark(14), h("span", {}, L(n))))),
     h("h4", {}, t("action")), h("p", { class: "do" }, L(card.recommended_action)),
@@ -681,6 +727,38 @@ async function draftWithAi(card, key) {
     if (err && err.code === "not_granted") sample = null; else state.aiError = key;
   }
   state.aiBusy = null; renderAll();
+}
+
+/* ---------- children at a glance ---------- */
+function hbars(rows, min, cls) {
+  const peak = Math.max(1, ...rows.map((r) => r.total || 0));
+  return rows.map((r) => {
+    const text = L(r.label) + ": " + cell(r.total, min);
+    return h("div", { class: "hb" }, h("span", {}, L(r.label)),
+      h("span", { class: "lane" },
+        h("span", { class: "track2" }, h("span", { class: "fill " + (cls ? cls(r) : ""), style: "width:" + ((r.total || 0) / peak) * 100 + "%",
+                    tabindex: "0", role: "img", "aria-label": text, title: text })),
+        h("span", { class: "n num" }, cell(r.total, min))));
+  });
+}
+
+function renderCensus() {
+  const c = S.census, min = c.min_cell;
+  $("#census-sub").textContent = t("censusSub", { date: fmtDate(c.as_of) });
+  const pct = Math.round((c.with_strength / c.total) * 100);
+  const support = h("table", { class: "compact" },
+    h("thead", {}, h("tr", {}, h("th", {}, t("cSupportBy")), h("th", { class: "n" }, t("total")))),
+    h("tbody", {}, c.support_by_condition.map((r) => h("tr", {}, h("td", {}, L(r.label)), h("td", { class: "n" }, cell(r.total, min))))));
+  $("#census-body").replaceChildren(
+    h("div", { class: "tiles" },
+      h("div", { class: "tile" }, h("div", { class: "v num" }, c.total), h("div", { class: "k" }, t("cTotal"))),
+      h("div", { class: "tile" }, h("div", { class: "v num" }, cell(c.by_nationality.emirati, min), h("small", {}, "· " + cell(c.by_nationality.resident, min))), h("div", { class: "k" }, t("cSplit"))),
+      h("div", { class: "tile sun" }, h("div", { class: "v num" }, pct + "%"), h("div", { class: "k" }, t("cStrength"))),
+      h("div", { class: "tile sun" }, h("div", { class: "v num" }, cell(c.gifted, min)), h("div", { class: "k" }, t("cGifted", { n: cell(c.gifted_with_support, min) })))),
+    h("div", { class: "cs" },
+      h("div", {}, h("h3", {}, t("cStrengthsTitle")), hbars(c.strengths, min)),
+      h("div", {}, h("h3", {}, t("cNeedsTitle")), hbars(c.needs, min, (r) => r.key), support)),
+    h("p", { class: "fine" }, t("cNote", { n: min })));
 }
 
 /* ---------- forecast ---------- */
@@ -851,7 +929,7 @@ function renderAll() {
   $("#h1").textContent = t("h1", { id: S.meta.scenario_child, month: fmtMonth(S.meta.target_date) });
   $("#disclaimer").textContent = L(S.meta.disclaimer);
   $("#engine").textContent = t("engine", { engine: S.meta.engine, by: S.meta.summarizer === "rules" ? t("rules") : S.meta.summarizer });
-  renderSteps(); renderDetail(); renderForecast(); renderChildren(); renderAgents(); renderFlow(); renderAudit(); renderConsole();
+  renderSteps(); renderDetail(); if (S.census) renderCensus(); renderForecast(); renderChildren(); renderAgents(); renderFlow(); renderAudit(); renderConsole();
 }
 function setStep(n) { state.step = Math.min(Math.max(n, 1), S.steps.length); renderAll(); }
 function stopPlay() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }

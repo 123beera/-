@@ -270,3 +270,22 @@ def test_claude_refusal_falls_back_to_the_rules():
 
 def test_snapshot_serializes_to_json(snapshot):
     assert json.loads(json.dumps(snapshot, ensure_ascii=False))["meta"]["registry_size"] == 605
+
+
+def test_census_sees_every_child_s_strengths_not_only_needs(snapshot):
+    census = snapshot["census"]
+    assert census["total"] > 0
+    assert census["with_strength"] == census["total"]
+    kinds = {row["key"]: row["total"] for row in census["needs"]}
+    assert set(kinds) == {"support", "enrichment", "routine"}
+    assert kinds["enrichment"] == census["gifted"] and census["gifted"] >= 5
+    # A gifted child can also need support, so the kinds may add up to more than the total.
+    assert kinds["support"] + kinds["routine"] + kinds["enrichment"] - census["gifted_with_support"] == census["total"]
+    assert sum(row["total"] for row in census["support_by_condition"]) == kinds["support"]
+    assert "child_id" not in str(census)
+
+
+def test_profile_card_carries_strengths(snapshot):
+    cards = {c["child_id"]: c for c in snapshot["children"]}
+    assert [s["en"] for s in cards["CH001"]["strengths"]] == ["Building and construction", "Music and rhythm"]
+    assert cards["CH003"]["gifted"] and cards["CH003"]["has_condition"]

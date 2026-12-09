@@ -81,6 +81,30 @@ CONDITIONS = {
     },
 }
 
+# What a child is good at, as the family and the nursery observe it. Every child has at
+# least one; strengths sit on the profile next to needs so that no child is a diagnosis only.
+STRENGTHS = {
+    "building": T("البناء والتركيب", "Building and construction"),
+    "art": T("الرسم والفنون", "Drawing and art"),
+    "music": T("الموسيقى والإيقاع", "Music and rhythm"),
+    "language": T("اللغة والحكايات", "Language and stories"),
+    "numbers": T("الأرقام والألغاز", "Numbers and puzzles"),
+    "movement": T("الحركة والرياضة", "Movement and sport"),
+    "nature": T("الطبيعة والاستكشاف", "Nature and exploring"),
+    "social": T("التعاون والقيادة", "Kindness and leadership"),
+}
+GIFTED = T("موهبة لافتة", "Notable gift")
+
+# Kinds of need. Not every need is a difficulty: a gifted child needs enrichment.
+SUPPORT = "support"
+ENRICHMENT = "enrichment"
+ROUTINE = "routine"
+NEED_KINDS = {
+    SUPPORT: T("دعم متخصص", "Specialist support"),
+    ENRICHMENT: T("إثراء ورعاية موهبة", "Enrichment for a gift"),
+    ROUTINE: T("متابعة نمو دورية", "Routine development follow-up"),
+}
+
 NO_CONDITION = T("لا توجد حالة محددة", "No identified condition")
 ROUTINE_NEEDS = [T("متابعة النمو الدورية", "Routine developmental follow-up")]
 
