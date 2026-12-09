@@ -13,6 +13,9 @@ dev = ["pytest"]
 [tool.setuptools]
 packages = ["child360", "child360.agents"]
 
+[tool.setuptools.package-data]
+child360 = ["data/*.csv"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

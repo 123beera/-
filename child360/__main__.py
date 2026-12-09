@@ -1,4 +1,4 @@
-"""Command line: python -m child360 demo | serve | export"""
+"""Command line: python -m child360 demo | serve | export | programmes"""
 
 from __future__ import annotations
 
@@ -51,6 +51,40 @@ def demo(args) -> None:
     print(f"  {NATIONALITIES[EMIRATI][lang]}: {split[EMIRATI]}   {NATIONALITIES[RESIDENT][lang]}: {split[RESIDENT]}")
 
 
+def programmes(args) -> None:
+    from datetime import date
+
+    from .programmes import (PILOT_IDS, PILOT_NAMES, RULES, family_digest, load_programmes,
+                             organiser_demand, pilot_registry)
+
+    lang = args.lang
+    on = date.fromisoformat(args.on) if args.on else date.today()
+    progs = load_programmes()
+    registry = pilot_registry()
+    title = {"ar": f"فعاليات الشارقة لكل طفل - {date_text(on)['ar']}",
+             "en": f"Sharjah programmes for every child - {date_text(on)['en']}"}[lang]
+    print(title)
+    print({"ar": f"{len(progs)} برنامجاً حقيقياً، لكل واحد مصدر منشور.",
+           "en": f"{len(progs)} real programmes, each with a public source."}[lang] + "\n")
+    pilots = [registry[i] for i in PILOT_IDS]
+    for d in family_digest(pilots, on, set(PILOT_IDS), progs, PILOT_NAMES):
+        print(f"{d['child_id']} ({d['age_months']} {'شهراً' if lang == 'ar' else 'months'})")
+        for x in d["now"]:
+            print(f"  [{'إشعار' if lang == 'ar' else 'notify'}] {x['headline'][lang]}")
+            print(f"      {' · '.join(r[lang] for r in x['reasons'])} | {x['when'][lang]}")
+        for x in d["watch"]:
+            print(f"  [{'متابعة' if lang == 'ar' else 'watch'}] {x['programme'][lang]} | {x['when'][lang]}")
+        if not d["now"] and not d["watch"]:
+            print("  -")
+    print("\n" + {"ar": "للجهات المنظمة: عدد الأطفال الذين تناسبهم كل فعالية", "en": "For organisers: children each programme fits"}[lang])
+    for r in organiser_demand(registry.values(), on, progs):
+        n = r["children"] if r["children"] is not None else ("أقل من 5" if lang == "ar" else "under 5")
+        print(f"  {r['programme'][lang]}: {n}")
+    print("\n" + {"ar": "القواعد", "en": "Rules"}[lang])
+    for rule in RULES:
+        print(f"  - {rule[lang]}")
+
+
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(prog="child360", description=__doc__)
     parser.add_argument("--llm", action="store_true",
@@ -62,10 +96,15 @@ def main(argv=None) -> None:
     p_serve.add_argument("--port", type=int, default=8360)
     p_export = sub.add_parser("export", help="write the dashboard as one self-contained HTML file")
     p_export.add_argument("--out", default="docs/demo.html")
+    p_prog = sub.add_parser("programmes", help="match real Sharjah programmes to the pilot children")
+    p_prog.add_argument("--lang", choices=("en", "ar"), default="ar")
+    p_prog.add_argument("--on", default=None, help="the day to plan for, YYYY-MM-DD (default: today)")
     args = parser.parse_args(argv)
 
     if args.command == "demo":
         demo(args)
+    elif args.command == "programmes":
+        programmes(args)
     elif args.command == "serve":
         from .server import serve
 
